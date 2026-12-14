@@ -1,0 +1,26 @@
+{
+  "arm": "k_height_830_on_parent",
+  "subset": "3-8",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "k_height_840_on_parent",
+  "overrides": {
+    "parameters_sam.json": {
+      "K_height": 830.0
+    }
+  },
+  "proxy": 0.7618457555226898,
+  "parent_proxy": 0.7597689024374307,
+  "delta": 0.0020768530852591782,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7258077773485341,
+    "sc_fill": 0.6422230624440043,
+    "sc_edge": 0.8048744498912078
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "Lowering K_height from 860 to 850 and then to 840 has monotonically improved the compact proxy score on this subset (0.7495 -> 0.7552 -> 0.7597). This suggests that the optimal K template height for subset 3-8 is lower than the 860 mm value inherited from the 3-1 scan. Continuing this downward trend with a micro-step to 830.0 mm should further reduce residual K-block boundary errors and improve both sc_edge and pq_ret, while keeping other tuned parameters like template_scale at 1.11 and crop_taper_mm at 850 constant.",
+  "start_stage": 5
+}

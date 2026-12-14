@@ -1,0 +1,26 @@
+{
+  "arm": "crop_taper_855_microstep",
+  "subset": "3-9",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "proud_r010_32mm_on_k830",
+  "overrides": {
+    "parameters_sam.json": {
+      "crop_taper_mm": 855
+    }
+  },
+  "proxy": 0.9256585502056538,
+  "parent_proxy": 0.923643016709603,
+  "delta": 0.00201553349605077,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7719211863424968,
+    "sc_fill": 0.7461851012065341,
+    "sc_edge": 0.8316263906754779
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The current parent has exhausted the proud-residual axis near 32 mm, K_height is flat around 830 mm, and template_scale growth was strongly rejected, while increasing crop_taper_mm from 800 to 850 produced the largest recent gain. A one-pixel-equivalent 5 mm continuation to 855 is a conservative probe for slightly more donor context at template boundaries, targeting the remaining sc_fill deficit without approaching the rejected 860\u2013900 mm region seen on sibling subsets. It preserves the fixed K order and leaves the fragile denoising gates, proud geometry, K height, and template scale unchanged.",
+  "start_stage": 5
+}

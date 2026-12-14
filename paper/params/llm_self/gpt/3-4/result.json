@@ -1,0 +1,26 @@
+{
+  "arm": "crop_taper_850_on_proud30",
+  "subset": "3-4",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "proud_r010_30mm",
+  "overrides": {
+    "parameters_sam.json": {
+      "crop_taper_mm": 850
+    }
+  },
+  "proxy": 0.6483685626384743,
+  "parent_proxy": 0.6419627730172021,
+  "delta": 0.006405789621272251,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.6936518019734892,
+    "sc_fill": 0.5952102655316986,
+    "sc_edge": 0.7392107563509872
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The proud-residual sweep is saturated near 30 mm: 32 mm added only 0.00009 and was rejected, while reducing template_scale to 1.015 caused a clear regression; prior subset evidence also rules out larger template, K_height and proud-radius moves. A conservative crop_taper_mm increase from 800 to 850 is therefore an orthogonal single-knob probe. Crop taper previously improved the continuous family on the labelled scan and can reduce boundary spill, lifting pq_ret and sc_edge and their interactions with the weak sc_fill term without changing template coverage, the accepted K geometry, denoise depth scale or fixed-order K layout.",
+  "start_stage": 5
+}

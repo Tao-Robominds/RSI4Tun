@@ -24,7 +24,7 @@ From the workspace root:
 
 ```bash
 export RSI4TUN_OUT_ROOT="$PWD/data/development/1-1"
-export RSI4TUN_INPUT_TXT="$PWD/data/scans/1-1.txt"
+export RSI4TUN_INPUT_TXT="$PWD/data/subsets/1-1.txt"
 export RSI4TUN_PARAMS_DIR="$PWD/configs/families/staggered"
 export RSI4TUN_TUNNEL_META="$PWD/configs/meta/tunnel_meta.json"
 export RSI4TUN_SUBSET="1-1"

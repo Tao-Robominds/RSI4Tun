@@ -1,0 +1,17 @@
+{
+  "12": {
+    "h_axis_direction_xy": [
+      0.99999721,
+      -0.00236257
+    ],
+    "frame": "per-subset",
+    "n_subsets": 1,
+    "subsets": {
+      "12-1": [
+        0.99999721,
+        -0.00236257
+      ]
+    },
+    "source": "Copied from data/12-1/tunnel_meta.json. Unit XY vector from the ring-2 centroid to the ring-11 centroid of the annotated scan. Used as the canonical drive direction for the full 12-1 cloud."
+  }
+}

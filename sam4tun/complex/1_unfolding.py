@@ -113,7 +113,7 @@ if random_seed is not None:
 paths = ensure_dir(tunnel_id)
                                                                           
                                                                             
-point_cloud_data = np.loadtxt(paths["input_txt"], usecols=(0, 1, 2, 3))
+point_cloud_data = np.loadtxt(paths["input_txt"], usecols=(0, 1, 2, 3), comments=("#", "/"))
 print(point_cloud_data.shape)
 points_xyz = point_cloud_data[:, :3]
 intensity = point_cloud_data[:, 3]

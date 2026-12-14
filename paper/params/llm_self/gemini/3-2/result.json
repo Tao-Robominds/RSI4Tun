@@ -1,0 +1,26 @@
+{
+  "arm": "crop_taper_850_on_best",
+  "subset": "3-2",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "proud_r010_20mm_on_best",
+  "overrides": {
+    "parameters_sam.json": {
+      "crop_taper_mm": 850
+    }
+  },
+  "proxy": 0.8492266478410844,
+  "parent_proxy": 0.8390836963483326,
+  "delta": 0.010142951492751795,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.823253345584304,
+    "sc_fill": 0.7141470987774112,
+    "sc_edge": 0.7423339749269297
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The proud residual sweep at radius 0.10 has saturated at 20 mm, while template_scale 1.03 and K_height 880 were both rejected on this parent. To improve the lowest proxy component, sc_fill (0.714), we adjust the crop taper. Increasing crop_taper_mm from 800 to 850 provides a slightly larger taper region at the segment boundaries, which can prevent premature clipping of the template masks and help recover missing fill area (sc_fill) and edge definition (sc_edge) without altering the already optimized proud residual or template scale.",
+  "start_stage": 5
+}

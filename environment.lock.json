@@ -594,22 +594,22 @@
   "scans": [
     {
       "bytes": 98744329,
-      "path": "data/scans/1-1.txt",
+      "path": "data/subsets/1-1.txt",
       "sha256": "4887463ce9ce2d9b7370e01454e429fa49db4c79cd280f544792a59f2ca0e186"
     },
     {
       "bytes": 33935200,
-      "path": "data/scans/3-1.txt",
+      "path": "data/subsets/3-1.txt",
       "sha256": "f7808f00ecb3c54a0965b5782f60c009fa178adec2c2a79016cdc2180c250576"
     },
     {
       "bytes": 102481243,
-      "path": "data/scans/5-1.txt",
+      "path": "data/subsets/5-1.txt",
       "sha256": "d8fdce7bfe576e6713a909a133dd75859451586f9416c43e3b0bcaa5f8d16dbd"
     },
     {
       "bytes": 73215747,
-      "path": "data/scans/sample.txt",
+      "path": "data/subsets/sample.txt",
       "sha256": "1075f8d905b596612f92bac1b6dc6c90112747381e40d79eeca1993807cec8b8"
     }
   ],

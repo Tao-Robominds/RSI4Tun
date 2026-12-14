@@ -1,0 +1,502 @@
+{
+  "role": "secondary consistency",
+  "primary_reference_opus_regulation_mean": 0.8051481481481482,
+  "means": {
+    "gpt": 0.805,
+    "gemini": 0.805,
+    "opus_regulation": 0.805,
+    "anchor": 0.758,
+    "gpt_exact": 0.8047777777777777,
+    "gemini_exact": 0.8054074074074073
+  },
+  "note": "Means are after promoting same-family transfer wins over self-refine. LLM oneshot transfer_llm removed.",
+  "rows": [
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "1-2",
+      "arm": "proud_residual_32mm_accumulation",
+      "mIoU": 0.855,
+      "promoted_overwritten": false,
+      "proxy": 0.928589
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "1-3",
+      "arm": "outer_edge_2p86_proxy_replay",
+      "mIoU": 0.868,
+      "promoted_overwritten": true,
+      "proxy": 0.92266
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "1-4",
+      "arm": "baseline",
+      "mIoU": 0.776,
+      "promoted_overwritten": false,
+      "proxy": 0.887642
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "1-5",
+      "arm": "proud_residual_22mm_on_dark1700_best",
+      "mIoU": 0.903,
+      "promoted_overwritten": false,
+      "proxy": 0.939238
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "2-1",
+      "arm": "deep_fill_proud13",
+      "mIoU": 0.854,
+      "promoted_overwritten": true,
+      "proxy": 0.902815
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "2-2",
+      "arm": "fill_deep_dark_m1520_proud13",
+      "mIoU": 0.87,
+      "promoted_overwritten": false,
+      "proxy": 0.919689
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "2-3",
+      "arm": "fill_widen_mask_2p69_2p80",
+      "mIoU": 0.833,
+      "promoted_overwritten": false,
+      "proxy": 0.90109
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "2-4",
+      "arm": "baseline",
+      "mIoU": 0.846,
+      "promoted_overwritten": false,
+      "proxy": 0.881982
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "2-5",
+      "arm": "proud22_at_dark1640",
+      "mIoU": 0.904,
+      "promoted_overwritten": false,
+      "proxy": 0.929745
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-2",
+      "arm": "crop_taper_850_on_proud20",
+      "mIoU": 0.665,
+      "promoted_overwritten": false,
+      "proxy": 0.849227
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-3",
+      "arm": "angle_6p27_exact_transfer",
+      "mIoU": 0.847,
+      "promoted_overwritten": true,
+      "proxy": 0.967962
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-4",
+      "arm": "mask_r_low_2p88",
+      "mIoU": 0.649,
+      "promoted_overwritten": true,
+      "proxy": 0.651281
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-5",
+      "arm": "r_low_288",
+      "mIoU": 0.629,
+      "promoted_overwritten": true,
+      "proxy": 0.680371
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-6",
+      "arm": "angle_6p27_transfer",
+      "mIoU": 0.87,
+      "promoted_overwritten": true,
+      "proxy": 0.717605
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-7",
+      "arm": "angle_6p27",
+      "mIoU": 0.888,
+      "promoted_overwritten": true,
+      "proxy": 0.946688
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-8",
+      "arm": "grad019",
+      "mIoU": 0.718,
+      "promoted_overwritten": true,
+      "proxy": 0.7555
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-9",
+      "arm": "angle_6p27",
+      "mIoU": 0.854,
+      "promoted_overwritten": true,
+      "proxy": 0.887138
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "3-10",
+      "arm": "angle_6p27",
+      "mIoU": 0.89,
+      "promoted_overwritten": true,
+      "proxy": 0.827793
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "4-1",
+      "arm": "baseline",
+      "mIoU": 0.661,
+      "promoted_overwritten": false,
+      "proxy": 0.816293
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "4-2",
+      "arm": "baseline",
+      "mIoU": 0.821,
+      "promoted_overwritten": false,
+      "proxy": 0.798246
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "4-3",
+      "arm": "oblique_gap_65",
+      "mIoU": 0.575,
+      "promoted_overwritten": true,
+      "proxy": 0.744338
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "4-4",
+      "arm": "recover_irregular_k_obliques",
+      "mIoU": 0.845,
+      "promoted_overwritten": false,
+      "proxy": 0.754361
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "4-5",
+      "arm": "baseline",
+      "mIoU": 0.858,
+      "promoted_overwritten": false,
+      "proxy": 0.746078
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "5-2",
+      "arm": "baseline",
+      "mIoU": 0.819,
+      "promoted_overwritten": false,
+      "proxy": 0.851063
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "5-3",
+      "arm": "detect_dilate2_fill",
+      "mIoU": 0.82,
+      "promoted_overwritten": false,
+      "proxy": 0.831656
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "5-4",
+      "arm": "baseline",
+      "mIoU": 0.794,
+      "promoted_overwritten": false,
+      "proxy": 0.875072
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gpt",
+      "subset": "5-5",
+      "arm": "baseline",
+      "mIoU": 0.817,
+      "promoted_overwritten": false,
+      "proxy": 0.878929
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "1-2",
+      "arm": "baseline",
+      "mIoU": 0.875,
+      "promoted_overwritten": false,
+      "proxy": 0.885111
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "1-3",
+      "arm": "detecting_gap_35_theta_split_12p4",
+      "mIoU": 0.868,
+      "promoted_overwritten": true,
+      "proxy": 0.924706
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "1-4",
+      "arm": "detecting_max_line_gap_oblique_35",
+      "mIoU": 0.776,
+      "promoted_overwritten": true,
+      "proxy": 0.886977
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "1-5",
+      "arm": "proud_residual_22mm_on_dark1700_best",
+      "mIoU": 0.903,
+      "promoted_overwritten": false,
+      "proxy": 0.939238
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "2-1",
+      "arm": "fill_deep_dark_m1520_proud13_transfer",
+      "mIoU": 0.853,
+      "promoted_overwritten": true,
+      "proxy": 0.902815
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "2-2",
+      "arm": "fill_deep_dark_m1520_proud13",
+      "mIoU": 0.87,
+      "promoted_overwritten": false,
+      "proxy": 0.919689
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "2-3",
+      "arm": "detecting_max_line_gap_oblique_35",
+      "mIoU": 0.833,
+      "promoted_overwritten": true,
+      "proxy": 0.89642
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "2-4",
+      "arm": "baseline",
+      "mIoU": 0.846,
+      "promoted_overwritten": false,
+      "proxy": 0.881982
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "2-5",
+      "arm": "hough_gap_bridge_fill_subset_2_5",
+      "mIoU": 0.907,
+      "promoted_overwritten": true,
+      "proxy": 0.912591
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-2",
+      "arm": "crop_taper_850_on_best",
+      "mIoU": 0.665,
+      "promoted_overwritten": false,
+      "proxy": 0.849227
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-3",
+      "arm": "ga_angle_6.27_on_3-3",
+      "mIoU": 0.847,
+      "promoted_overwritten": true,
+      "proxy": 0.967962
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-4",
+      "arm": "ga_mask_r_low_2.88",
+      "mIoU": 0.649,
+      "promoted_overwritten": true,
+      "proxy": 0.651281
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-5",
+      "arm": "ga_mask_r_low_2.88_on_3_5",
+      "mIoU": 0.629,
+      "promoted_overwritten": true,
+      "proxy": 0.680371
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-6",
+      "arm": "ga_angle_6.27_on_3_6",
+      "mIoU": 0.87,
+      "promoted_overwritten": true,
+      "proxy": 0.717605
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-7",
+      "arm": "ga_mask_r_low_2.88_on_3-7",
+      "mIoU": 0.891,
+      "promoted_overwritten": true,
+      "proxy": 0.942345
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-8",
+      "arm": "refine_grad_threshold_3_8",
+      "mIoU": 0.718,
+      "promoted_overwritten": true,
+      "proxy": 0.7555
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-9",
+      "arm": "baseline",
+      "mIoU": 0.854,
+      "promoted_overwritten": false,
+      "proxy": 0.879682
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "3-10",
+      "arm": "ga_angle_6.27_on_3_10",
+      "mIoU": 0.89,
+      "promoted_overwritten": true,
+      "proxy": 0.827793
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "4-1",
+      "arm": "detect_oblique_75_k_height_1200",
+      "mIoU": 0.668,
+      "promoted_overwritten": true,
+      "proxy": 0.790867
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "4-2",
+      "arm": "baseline",
+      "mIoU": 0.821,
+      "promoted_overwritten": false,
+      "proxy": 0.798246
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "4-3",
+      "arm": "oblique_gap_65_k_height_1200",
+      "mIoU": 0.575,
+      "promoted_overwritten": true,
+      "proxy": 0.740353
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "4-4",
+      "arm": "refine_k_height_oblique_proud_4_4",
+      "mIoU": 0.83,
+      "promoted_overwritten": true,
+      "proxy": 0.768212
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "4-5",
+      "arm": "baseline",
+      "mIoU": 0.858,
+      "promoted_overwritten": false,
+      "proxy": 0.746078
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "5-2",
+      "arm": "baseline",
+      "mIoU": 0.819,
+      "promoted_overwritten": false,
+      "proxy": 0.851063
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "5-3",
+      "arm": "complex_max_line_gap_oblique_65",
+      "mIoU": 0.82,
+      "promoted_overwritten": true,
+      "proxy": 0.831778
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "5-4",
+      "arm": "baseline",
+      "mIoU": 0.794,
+      "promoted_overwritten": false,
+      "proxy": 0.875072
+    },
+    {
+      "layer": "self_post_promote",
+      "model": "gemini",
+      "subset": "5-5",
+      "arm": "baseline",
+      "mIoU": 0.817,
+      "promoted_overwritten": false,
+      "proxy": 0.878929
+    }
+  ],
+  "comparison_baseline": "anchor"
+}

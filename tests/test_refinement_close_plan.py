@@ -83,7 +83,11 @@ class DreamedCloseMemoryTests(unittest.TestCase):
             f"# Best\n\n## {family}\n\n- best: 0.900\n- arm: `donor`\n"
         )
         (wisdom / f"{family}_tune_experience.md").write_text(
-            f"# {family.capitalize()} tune experience\n\n## donor\n\nMean IoU: **0.900**.\n"
+            f"# {family.capitalize()} tune experience\n\n"
+            "## donor\n\n"
+            "Intervention: donor pack.\n"
+            "Applicability: Family prior.\n"
+            "Falsifier: Signature stays.\n"
         )
         # leftover root-level proxy files to relocate
         (wisdom / "proxy_best.md").write_text("# old proxy best\n")
@@ -157,8 +161,9 @@ class DreamedCloseMemoryTests(unittest.TestCase):
 
             traps = traps_path(root).read_text()
             self.assertIn("## continuous", traps)
-            self.assertIn("`3-2`", traps)
             self.assertIn("dark_lining_below", traps)
+            self.assertIn("proxy-only", traps)
+            self.assertNotIn("`3-2`", traps)
             self.assertNotIn("long rationale text", traps)
             self.assertNotIn("near tie miss", traps)
 
@@ -195,13 +200,14 @@ class DreamedCloseMemoryTests(unittest.TestCase):
 
             exp = (root / "dikw" / "wisdom" / "staggered_tune_experience.md").read_text()
             self.assertIn("## dark_m1800", exp)
-            self.assertIn("Mean IoU: **0.860**", exp)
             self.assertIn("dark_lining_below", exp)
+            self.assertNotIn("Mean IoU", exp)
             self.assertNotIn("long rationale text", exp)
 
             best = (root / "dikw" / "wisdom" / "best.md").read_text()
-            self.assertIn("0.860", best)
-            self.assertIn("dark_m1800", best)
+            self.assertIn("dark_lining_below", best)
+            self.assertNotIn("0.860", best)
+            self.assertNotIn("Mean IoU", best)
 
     def test_propose_loads_traps_not_proxy_experience(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

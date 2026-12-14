@@ -2,7 +2,7 @@
 
 Best mean IoU so far: **0.922** on `gemini-3.5-flash/replay_angle_7p55_on_best_dark_m1380`.
 
-Scan `data/scans/1-1.txt`. Family `staggered`.
+Scan `data/subsets/1-1.txt`. Family `staggered`.
 Each row is one scored arm from `data/development/1-1/<model>/tune/*_result.json`.
 
 | model | arm | mIoU | Background | K-block | B1-block | A1-block | A2-block | A3-block | B2-block | spill | kept |

@@ -1,0 +1,156 @@
+{
+  "counts": {
+    "anchor": 27,
+    "development": 3,
+    "deployment": 27,
+    "opus_proxy": 81,
+    "llm_self": 54,
+    "ga": 27,
+    "stsd": 2
+  },
+  "means": {
+    "anchor_mIoU": 0.7582592592592593,
+    "deployment_mIoU_audit_only": 0.796888888888889,
+    "opus_sc3": {
+      "n": 27,
+      "mean_mIoU": 0.7841851851851851,
+      "mean_anchor": 0.7582592592592593,
+      "mean_delta_anchor": 0.02592592592592591,
+      "mean_deploy_audit": 0.796888888888889
+    },
+    "opus_regulation": {
+      "n": 27,
+      "mean_mIoU": 0.8051481481481482,
+      "mean_anchor": 0.7582592592592593,
+      "mean_delta_anchor": 0.046888888888888876,
+      "mean_deploy_audit": 0.796888888888889
+    },
+    "llm_self_gpt_gemini": {
+      "gpt": {
+        "n": 27,
+        "mean_mIoU": 0.8047777777777777,
+        "mean_anchor": 0.7582592592592593,
+        "mean_delta_anchor": 0.046518518518518404,
+        "stage": "after_transfer_promote",
+        "rounded": 0.805
+      },
+      "gemini": {
+        "n": 27,
+        "mean_mIoU": 0.8054074074074073,
+        "mean_anchor": 0.7582592592592593,
+        "mean_delta_anchor": 0.04714814814814805,
+        "stage": "after_transfer_promote",
+        "rounded": 0.805
+      }
+    },
+    "ga": {
+      "mean_mIoU": 0.7663703703703705,
+      "mean_anchor": 0.7582592592592593,
+      "mean_delta_anchor": 0.008111111111111105
+    },
+    "opus_sc3_wisdom": "live",
+    "opus_regulation_wisdom": "frozen_development_step",
+    "opus_interaction": {
+      "n": 27,
+      "mean_mIoU": 0.7738888888888888,
+      "mean_anchor": 0.7582592592592592,
+      "mean_delta_anchor": 0.01562962962962966,
+      "wisdom": "live"
+    },
+    "stsd": {
+      "proxy": "pq_reg",
+      "anchor_family": "staggered",
+      "complex": {
+        "mIoU": 0.905284,
+        "pq_reg": 0.764145,
+        "arm": "expert_geometry"
+      },
+      "staggered": {
+        "mIoU": 0.823421,
+        "pq_reg": 0.707813,
+        "arm": "merge_distance_6_on_expert_geometry"
+      }
+    }
+  },
+  "self_promoted_overwritten": {
+    "total_events": 27,
+    "gpt": 11,
+    "gemini": 16,
+    "note": "Count of same-family tip-transfer promotion events (11 GPT + 16 Gemini), not 27 subsets per model."
+  },
+  "deployment_param_flags": {
+    "matches_dev_tip": 0,
+    "differs": 0,
+    "unmatched_dev_tip": 27,
+    "note": "Packs exist under paper/params/deployment/<subset>/. Flag means the archive did not match each pack to a development tip path (not that param files are absent)."
+  },
+  "proxy_names": {
+    "ranking_metric": "lofo_clipped_mae",
+    "keep_rule": "mae_only",
+    "sc3": {
+      "lofo_mae": 0.101,
+      "fit": "additive OLS"
+    },
+    "interaction": {
+      "lofo_mae": 0.069,
+      "fit": "joint LAD PQ+SC+products"
+    },
+    "regulation": {
+      "lofo_mae": 0.061,
+      "fit": "two-stage LAD",
+      "frozen": true
+    }
+  },
+  "duplicate_resolution": {
+    "kept": "data/proxy/pq_reg",
+    "removed": "data/refinement/opus",
+    "reason": "same regulation formula; pq_reg mean mIoU 0.805 > refinement/opus self 0.802"
+  },
+  "gpt_gemini": {
+    "role": "secondary LLM consistency check only; not primary claim",
+    "comparison_baseline": "anchor (not deployment); development LLM counts as LLM optimisation",
+    "formula": "SC+PQ regulation",
+    "self_refine_before_promote": {
+      "gpt": {
+        "n": 27,
+        "mean_mIoU": 0.797
+      },
+      "gemini": {
+        "n": 27,
+        "mean_mIoU": 0.802
+      }
+    },
+    "after_transfer_promote": {
+      "gpt": {
+        "n": 27,
+        "mean_mIoU": 0.8047777777777777,
+        "mean_anchor": 0.7582592592592593,
+        "mean_delta_anchor": 0.046518518518518404,
+        "stage": "after_transfer_promote",
+        "rounded": 0.805
+      },
+      "gemini": {
+        "n": 27,
+        "mean_mIoU": 0.8054074074074073,
+        "mean_anchor": 0.7582592592592593,
+        "mean_delta_anchor": 0.04714814814814805,
+        "stage": "after_transfer_promote",
+        "rounded": 0.805
+      }
+    },
+    "reference_opus_regulation": {
+      "n": 27,
+      "mean_mIoU": 0.8051481481481482,
+      "mean_anchor": 0.7582592592592593,
+      "mean_delta_anchor": 0.046888888888888876,
+      "mean_deploy_audit": 0.796888888888889
+    },
+    "oneshot_transfer_llm": "removed"
+  },
+  "comparison_baseline": "anchor",
+  "comparison_note": "Development used LLM and counts as LLM optimisation; do not use deployment as the claim baseline.",
+  "cleanup_note": "Archive lives at repo-root paper/ (not data/paper). Removed data/transfer_llm, paper/06_llm/oneshot, paper/params/llm_oneshot. GPT/Gemini paper means are post same-family transfer promote (~0.805). disk_after_cleanup.txt is a historical path snapshot only.",
+  "proxy_selection_note": "Select by LOFO clipped MAE only (lowest MAE wins). Table order in 04_calibration is high→low MAE; regulation frozen at 0.061.",
+  "ga_snapshot_note": "07_ga/ga_vs_anchor.md and *_proxy_variants.md use a pre-rerun LLM tip snapshot (Opus 0.802 / GPT 0.775 / Gemini 0.790). Do not cite beside paper regulation 0.805 or post-promote GPT/Gemini 0.805.",
+  "opus_wisdom_note": "3 SC and interaction used live dikw/wisdom/; regulation used the frozen development-step prior."
+}

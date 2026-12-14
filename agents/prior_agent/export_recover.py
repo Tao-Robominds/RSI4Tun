@@ -51,7 +51,11 @@ def copy_pack(src: Path, dest: Path) -> list[str]:
 
 
 def parse_best_md(text: str) -> dict[str, dict]:
-    """Family -> {tip_arm, gain_arms, best_miou, scan}."""
+    """Family -> {tip_arm, gain_arms, best_miou, scan}.
+
+    Legacy scored best.md still parses. GT-free best.md may leave tip/miou empty;
+    callers should fill from kept result rows via family_tips_from_results.
+    """
     families: dict[str, dict] = {}
     sections = re.split(r"^## (\w+)\s*$", text, flags=re.M)
     # sections[0]=preamble, then name, body, name, body...
@@ -70,6 +74,33 @@ def parse_best_md(text: str) -> dict[str, dict]:
             "gain_arms": [Path(a).name for a in gain_arms],
             "best_miou": float(best_match.group(1)) if best_match else None,
             "scan": scan_match.group(1) if scan_match else FAMILY_SCAN.get(family),
+        }
+    return families
+
+
+def family_tips_from_results(root: Path) -> dict[str, dict]:
+    """Resolve tip arm and mIoU from kept development result rows per family."""
+    from prior_agent.close_plan import family_kept_tip, load_result_arms
+
+    families: dict[str, dict] = {}
+    for family, scan in FAMILY_SCAN.items():
+        tip = family_kept_tip(root, family)
+        gain_arms: list[str] = []
+        for row in load_result_arms(root, scan):
+            if not row.get("kept"):
+                continue
+            arm = str(row.get("arm") or "").strip()
+            if arm and arm not in gain_arms:
+                gain_arms.append(arm)
+        tip_arm = tip[0] if tip else None
+        tip_miou = tip[1] if tip else None
+        if tip_arm and tip_arm not in gain_arms:
+            gain_arms.append(tip_arm)
+        families[family] = {
+            "tip_arm": tip_arm,
+            "gain_arms": gain_arms,
+            "best_miou": tip_miou,
+            "scan": scan,
         }
     return families
 
@@ -273,7 +304,20 @@ def export_all(root: Path) -> dict:
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    best = parse_best_md((root / "dikw/wisdom/best.md").read_text())
+    best_path = root / "dikw/wisdom/best.md"
+    best = parse_best_md(best_path.read_text()) if best_path.is_file() else {}
+    tips = family_tips_from_results(root)
+    for family, info in tips.items():
+        if family not in best:
+            best[family] = info
+            continue
+        if not best[family].get("tip_arm"):
+            best[family]["tip_arm"] = info.get("tip_arm")
+        if best[family].get("best_miou") is None:
+            best[family]["best_miou"] = info.get("best_miou")
+        if not best[family].get("gain_arms"):
+            best[family]["gain_arms"] = info.get("gain_arms") or []
+        best[family]["scan"] = info.get("scan") or best[family].get("scan")
     manifest_rows: list[dict] = []
     manifest_rows.extend(export_development(root, out, best))
     manifest_rows.extend(export_deployment_tips(root, out))
@@ -283,7 +327,7 @@ def export_all(root: Path) -> dict:
     manifest = {
         "python": "3.12",
         "requirements": "requirements.txt",
-        "scans": "data/scans",
+        "scans": "data/subsets",
         "sam_checkpoint": "sam4tun/segment-anything/sam_vit_h_4b8939.pth",
         "donors": DONORS,
         "pack_rel": PACK_REL,

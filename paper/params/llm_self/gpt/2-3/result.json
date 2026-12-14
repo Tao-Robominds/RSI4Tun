@@ -1,0 +1,27 @@
+{
+  "arm": "fill_widen_mask_2p69_2p80",
+  "subset": "2-3",
+  "family": "staggered",
+  "action": "replay",
+  "parent": "fill_retain_dark1400_proud7",
+  "overrides": {
+    "parameters_denoising.json": {
+      "mask_r_low": 2.69,
+      "mask_r_high": 2.8
+    }
+  },
+  "proxy": 0.9010899391206636,
+  "parent_proxy": 0.8966524653061383,
+  "delta": 0.004437473814525306,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7519958065188161,
+    "sc_fill": 0.7018125743435667,
+    "sc_edge": 0.8825347680950412
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "repeating_pattern",
+  "rationale": "The current proxy is fill-limited, with sc_fill at 0.701 below pq_ret at 0.748 and sc_edge at 0.882. On both sibling staggered subsets 2-2 and 2-5, the same conservative radial expansion from 2.70-2.79 to 2.69-2.80 produced the strongest immediate gain after establishing dark_lining_below=-1400 and proud_residual_mm=7.0. Widening each edge by only 0.01 m should retain additional inner- and outer-shell lining returns before segmentation, raising sc_fill and pq_ret while limiting background spill. The validated repeating-pattern identity controls, including the ring-2 label shift, theta split, mirror geometry, and angle, remain unchanged.",
+  "start_stage": 2
+}

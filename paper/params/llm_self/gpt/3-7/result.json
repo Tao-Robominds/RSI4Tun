@@ -1,0 +1,26 @@
+{
+  "arm": "ab_height_3386p8",
+  "subset": "3-7",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "ab_height_3376p8",
+  "overrides": {
+    "parameters_sam.json": {
+      "AB_height": 3386.8
+    }
+  },
+  "proxy": 1.0,
+  "parent_proxy": 0.9909583914236904,
+  "delta": 0.009041608576309645,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7976920114616173,
+    "sc_fill": 0.7822814884437396,
+    "sc_edge": 0.8767083697760201
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "Continue the clean AB_height sweep with one 10 mm step from 3376.8 to 3386.8. Each prior step was kept and raised the proxy (0.9764 to 0.9850 to 0.9884 to 0.9910), indicating that slightly taller A/B templates are still improving fill and PQ\u00d7SC alignment. This isolated SAM-only change preserves the tuned proud residual, crop taper, K height, fixed-order K layout, and sensitive denoising gates.",
+  "start_stage": 5
+}

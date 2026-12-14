@@ -1,0 +1,26 @@
+{
+  "arm": "template_scale_1p0145",
+  "subset": "3-10",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "template_scale_1p015_on_k830_proud30",
+  "overrides": {
+    "parameters_sam.json": {
+      "template_scale": 1.0145
+    }
+  },
+  "proxy": 0.8787080604617852,
+  "parent_proxy": 0.8759576093801535,
+  "delta": 0.002750451081631633,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7404734761200185,
+    "sc_fill": 0.7138161884202101,
+    "sc_edge": 0.8449893596440318
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The current parent shows a sharp local template-scale optimum: 1.015 produced a large proxy gain to 0.875958, while 1.016 regressed to 0.873107 and 1.020 fell much further. A half-step to 1.0145 probes the untested lower side of this narrow peak and may improve pq_ret and sc_fill without the boundary overgrowth that appears above 1.015. This isolated SAM-only micro-step preserves K_height 830, proud_residual_mm 30, crop_taper_mm 850, the fixed-order K layout, and all sensitive denoising gates.",
+  "start_stage": 5
+}

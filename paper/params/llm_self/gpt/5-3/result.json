@@ -1,0 +1,26 @@
+{
+  "arm": "detect_dilate2_fill",
+  "subset": "5-3",
+  "family": "complex",
+  "action": "replay",
+  "parent": "baseline",
+  "overrides": {
+    "parameters_detecting.json": {
+      "dilation_iterations": 2
+    }
+  },
+  "proxy": 0.8316556868334795,
+  "parent_proxy": 0.8146628252872885,
+  "delta": 0.01699286154619095,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.737698461053069,
+    "sc_fill": 0.6994641975021502,
+    "sc_edge": 0.8050620710285344
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "irregular",
+  "rationale": "The current proxy is fill- and retention-limited (sc_fill 0.699 and pq_ret 0.738) while sc_edge is stronger at 0.782, suggesting fragmented detection support rather than fundamentally misplaced boundaries. Increasing dilation_iterations from 1 to 2 is a small structural change that can connect weak or broken ring and block-edge responses before Hough detection, helping complete prompts and recover segment interiors. It avoids rigid K-row snapping or a copied staggered split, both inappropriate for the irregular K layout, and leaves the validated 3.72\u20133.85 denoise band and 0.10 m/6 mm proud cut unchanged. The arm should be rejected if added line thickness lowers sc_edge enough to offset gains in sc_fill and pq_ret.",
+  "start_stage": 4
+}

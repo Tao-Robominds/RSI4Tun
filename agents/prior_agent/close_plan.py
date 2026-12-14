@@ -72,20 +72,17 @@ def parse_best_miou(root: Path, family: str) -> float | None:
 
 
 def kept_rises(root: Path, family: str) -> list[dict]:
+    """Kept arms whose result row rises over parent_miou on disk."""
     scan = FAMILY_SCAN[family]
-    best = parse_best_miou(root, family)
     rows = load_result_arms(root, scan)
     rises = []
     for row in rows:
         if not row.get("kept"):
             continue
-        miou = float(row["mIoU"])
         parent = row.get("parent_miou")
         if parent is None:
-            parent = best
-        if parent is None:
             continue
-        if miou > float(parent) + 1e-12:
+        if float(row["mIoU"]) > float(parent) + 1e-12:
             rises.append(row)
     return rises
 
@@ -109,14 +106,19 @@ def family_kept_tip(root: Path, family: str) -> tuple[str, float] | None:
 
 
 def best_lag_families(root: Path) -> list[dict]:
-    """Families whose best is below a kept tip on disk."""
+    """Families whose scored best lags a kept tip.
+
+    When best.md has no `- best:` score (GT-free prior), there is no lag to repair.
+    """
     lags: list[dict] = []
     for family in FAMILY_SCAN:
         best = parse_best_miou(root, family)
+        if best is None:
+            continue
         tip = family_kept_tip(root, family)
         if tip is None:
             continue
-        if best is None or tip[1] > float(best) + 1e-12:
+        if tip[1] > float(best) + 1e-12:
             lags.append(
                 {
                     "family": family,
@@ -142,17 +144,22 @@ def save_experience_if_rise(root: Path, family: str) -> Path | None:
         if arm and f"## {arm}" in existing:
             continue
         overrides = json.dumps(row.get("overrides") or {}, sort_keys=True)
-        classes = json.dumps(row.get("classes") or {}, sort_keys=True)
+        rationale = (row.get("rationale") or "kept rise").strip()
         blocks.extend(
             [
                 f"## {arm}",
                 "",
-                f"Mean IoU: **{float(row['mIoU']):.3f}**.",
-                f"Class IoUs: {classes}.",
+                f"Mechanism: {rationale}",
+                "",
+                "Observable signature: Not recorded on this arm.",
+                "",
                 f"Intervention: overrides `{overrides}`.",
-                f"Rationale: {(row.get('rationale') or 'kept rise').strip()}",
-                "Applicability: Development ground truth on this scan.",
-                "Falsifier: Mean IoU does not rise above the parent.",
+                "",
+                "Applicability: Family refine keep. Fit the knob to the current bore.",
+                "",
+                "Predicted response: Residual-matched step rises on the current parent.",
+                "",
+                "Falsifier: Cloud signature stays after the intervention.",
                 "",
             ]
         )
@@ -164,8 +171,8 @@ def save_experience_if_rise(root: Path, family: str) -> Path | None:
     if not existing:
         existing = (
             f"# {family.capitalize()} tune experience\n\n"
-            f"Status: distilled experience for family {family}. "
-            f"Scan `data/scans/{FAMILY_SCAN[family]}.txt`.\n\n"
+            f"Status: transferable prior for family {family}. "
+            "Fit knobs to the current bore.\n\n"
         )
     path.write_text(existing + "\n".join(blocks))
     return path
@@ -208,17 +215,17 @@ def cited_arm_names(root: Path, family: str) -> set[str]:
 def delete_search_leftovers(
     root: Path, family: str, *, dry_run: bool = False
 ) -> list[str]:
-    """Delete stage trees not named by experience, gain, or pain.
+    """Delete unkept stage trees under the family development tune.
 
     Keeps *_result.json so the name stays already-tried. Keeps baseline and
-    every arm cited by experience, gain, pain, or the best arm path.
+    every arm whose result JSON says kept. Wisdom headings are not the
+    retention list (they are mechanism cards, not arm names).
     """
     root = Path(root).resolve()
     family = family.strip().lower()
     if family not in FAMILY_SCAN:
         raise ValueError(f"unknown_family:{family}")
     scan = FAMILY_SCAN[family]
-    keep = cited_arm_names(root, family)
     deleted: list[str] = []
     tune_roots = sorted((root / "data" / "development" / scan).glob("*/tune"))
     for tune_root in tune_roots:
@@ -226,7 +233,13 @@ def delete_search_leftovers(
             continue
         for result in sorted(tune_root.glob("*_result.json")):
             arm = result.name[: -len("_result.json")]
-            if arm in keep:
+            if arm == "baseline":
+                continue
+            try:
+                entry = json.loads(result.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                entry = {}
+            if entry.get("kept"):
                 continue
             for path in (
                 tune_root / arm,
@@ -692,7 +705,7 @@ def _replace_family_best_section(
     rationale: str,
     change: str,
 ) -> str:
-    """Promote best / arm / gain tip inside one family section."""
+    """Promote a kept tip as a GT-free gain direction inside one family section."""
     pattern = re.compile(
         rf"(^##\s+{re.escape(family)}\s*$)([\s\S]*?)(?=^##\s+|\Z)",
         re.M,
@@ -701,29 +714,14 @@ def _replace_family_best_section(
     if not match:
         return text
     header, body = match.group(1), match.group(2)
-    body = re.sub(
-        r"^- best:\s*.*$",
-        f"- best: {tip_miou:.3f}",
-        body,
-        count=1,
-        flags=re.M,
-    )
-    arm_rel = f"data/development/{FAMILY_SCAN[family]}/grok/tune/{tip_arm}"
-    if re.search(r"^- arm:\s*", body, flags=re.M):
-        body = re.sub(
-            r"^- arm:\s*.*$",
-            f"- arm: `{arm_rel}`",
-            body,
-            count=1,
-            flags=re.M,
+    # Drop scored ledger lines; wisdom stays GT-free.
+    for key in ("scan", "floor", "best", "arm"):
+        body = re.sub(rf"^- {key}:\s*.*\n?", "", body, flags=re.M)
+    if not re.search(r"^- case:\s*", body, flags=re.M):
+        body = f"\n- case: {family}\n- pack: `configs/families/{family}`\n" + body.lstrip(
+            "\n"
         )
-    else:
-        body = body.rstrip() + f"\n- arm: `{arm_rel}`\n"
-
-    parent = floor if floor is not None else tip_miou
-    gain_line = (
-        f"- {parent:.3f} -> {tip_miou:.3f} | {change} | {rationale} | arm=`{tip_arm}`"
-    )
+    gain_line = f"- {change}" if change.strip() else f"- {rationale}"
     if "### Gain" in body:
         gain_block = re.compile(
             r"(### Gain\s*\n)([\s\S]*?)(?=\n### |\Z)",
@@ -738,8 +736,12 @@ def _replace_family_best_section(
                 + "\n"
                 + body[gmatch.end() :]
             )
+        else:
+            body = body.rstrip() + f"\n\n### Gain\n\n{gain_line}\n"
     else:
         body = body.rstrip() + f"\n\n### Gain\n\n{gain_line}\n"
+    if "### Pain" not in body:
+        body = body.rstrip() + "\n\n### Pain\n\n- none yet\n"
     return text[: match.start()] + header + body + text[match.end() :]
 
 

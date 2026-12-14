@@ -2,7 +2,7 @@
 
 Stage 6 wrote these scores. I copied each Mean IoU and each class IoU from that trial's `performance.md`. The printed values use three decimal places.
 
-The scan is `data/scans/sample.txt`. The family is `sample`. The classes are background, K-block, B1-block, A1-block, A2-block, A3-block, and B2-block.
+The scan is `data/subsets/sample.txt`. The family is `sample`. The classes are background, K-block, B1-block, A1-block, A2-block, A3-block, and B2-block.
 
 The pre-tune score is `data/development/sample/tune/baseline_before_tune_performance.md`.
 
@@ -100,7 +100,7 @@ The remaining detect and SAM trials kept the mirror on. Their mean IoU stayed be
 
 ## Background points labelled as lining
 
-I joined `t22_denoise_mid/baseline/final.csv` in row order to column 4 of `data/scans/sample.txt`.
+I joined `t22_denoise_mid/baseline/final.csv` in row order to column 4 of `data/subsets/sample.txt`.
 
 35,856 points have ground-truth label 0 and a predicted lining class.
 

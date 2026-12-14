@@ -1,0 +1,64 @@
+{
+  "sc3": {
+    "name": "3 SC",
+    "metrics": ["sc_fill", "sc_edge", "sc_dist"],
+    "terms": ["sc_fill", "sc_edge", "sc_dist"],
+    "intercept": -0.070636,
+    "coefficients": {
+      "sc_fill": 0.949728,
+      "sc_edge": 0.157626,
+      "sc_dist": 0.000514
+    },
+    "equation": "y_hat = -0.070636 + 0.949728*sc_fill + 0.157626*sc_edge + 0.000514*sc_dist",
+    "lofo_mae": 0.101,
+    "fit": "additive OLS",
+    "objective": "raise the 3 SC proxy score (sc_fill, sc_edge, sc_dist; additive OLS)."
+  },
+  "pq_interaction": {
+    "name": "SC+PQ interaction",
+    "metrics": ["pq_ret", "sc_fill", "sc_edge"],
+    "terms": [
+      "pq_ret",
+      "sc_fill",
+      "sc_edge",
+      "pq_ret*sc_fill",
+      "pq_ret*sc_edge"
+    ],
+    "intercept": 0.04005,
+    "coefficients": {
+      "pq_ret": -0.775585,
+      "sc_fill": 0.472952,
+      "sc_edge": 0.017806,
+      "pq_ret*sc_fill": 0.852193,
+      "pq_ret*sc_edge": 0.97472
+    },
+    "equation": "y_hat = 0.040050 - 0.775585*pq_ret + 0.472952*sc_fill + 0.017806*sc_edge + 0.852193*pq_ret*sc_fill + 0.974720*pq_ret*sc_edge",
+    "lofo_mae": 0.069,
+    "fit": "joint LAD on PQ, SC, and product terms",
+    "objective": "raise the SC+PQ interaction proxy (joint LAD on pq_ret, sc_fill, sc_edge, and products)."
+  },
+  "pq_reg": {
+    "name": "SC+PQ regulation",
+    "metrics": ["pq_ret", "sc_fill", "sc_edge"],
+    "terms": [
+      "pq_ret",
+      "sc_fill",
+      "sc_edge",
+      "pq_ret*sc_fill",
+      "pq_ret*sc_edge"
+    ],
+    "intercept": 0.026847,
+    "coefficients": {
+      "sc_fill": 1.078327,
+      "sc_edge": 0.031491,
+      "pq_ret": -0.750483,
+      "pq_ret*sc_fill": 0.084213,
+      "pq_ret*sc_edge": 0.922933
+    },
+    "equation": "y_hat = (0.026847 + 1.078327*sc_fill + 0.031491*sc_edge) + pq_ret * (-0.750483 + 0.084213*sc_fill + 0.922933*sc_edge)",
+    "lofo_mae": 0.061,
+    "fit": "two-stage LAD: SC base, then pq_ret×correction on residual",
+    "selected": true,
+    "objective": "raise the SC+PQ regulation proxy (SC base + pq_ret times the retention correction)."
+  }
+}

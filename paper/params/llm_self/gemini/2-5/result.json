@@ -1,0 +1,26 @@
+{
+  "arm": "proud_residual_18mm_on_dark1540",
+  "subset": "2-5",
+  "family": "staggered",
+  "action": "replay",
+  "parent": "proud_residual_16mm_on_dark1540",
+  "overrides": {
+    "parameters_sam.json": {
+      "proud_residual_mm": 18.0
+    }
+  },
+  "proxy": 0.928096238265287,
+  "parent_proxy": 0.9269830808906179,
+  "delta": 0.0011131573746691048,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7548503568124646,
+    "sc_fill": 0.71362386039395,
+    "sc_edge": 0.8982907964340661
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "repeating_pattern",
+  "rationale": "The proud residual ladder has been highly effective at recovering near-surface lining points and boosting the sc_fill score. On this subset, raising proud_residual_mm to 16.0 at dark_lining_below=-1540 yielded a strong proxy gain to 0.92698. Following the monotone trend observed in other subsets where proud residual extensions consistently improved completeness, we propose raising proud_residual_mm to 18.0 while keeping the dark lining cutoff at -1540. This single-key change isolates the proud residual axis to continue recovering supported lining without introducing background noise.",
+  "start_stage": 5
+}

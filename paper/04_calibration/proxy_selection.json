@@ -1,0 +1,39 @@
+{
+  "keep_rule": "mae_only",
+  "ranking_metric": "lofo_clipped_mae",
+  "ranking_order": "high_to_low_mae",
+  "frozen_winner": "pq_reg",
+  "paper_names": {
+    "sc3": "3 SC",
+    "pq_interaction": "SC+PQ interaction",
+    "pq_reg": "SC+PQ regulation"
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "key": "sc3",
+      "paper_name": "3 SC",
+      "lofo_mae": 0.101,
+      "fit": "additive OLS",
+      "metrics": ["sc_fill", "sc_edge", "sc_dist"]
+    },
+    {
+      "rank": 2,
+      "key": "pq_interaction",
+      "paper_name": "SC+PQ interaction",
+      "lofo_mae": 0.069,
+      "fit": "joint LAD on PQ, SC, and product terms",
+      "metrics": ["pq_ret", "sc_fill", "sc_edge"]
+    },
+    {
+      "rank": 3,
+      "key": "pq_reg",
+      "paper_name": "SC+PQ regulation",
+      "lofo_mae": 0.061,
+      "fit": "two-stage LAD: SC base, then pq_ret×correction",
+      "metrics": ["pq_ret", "sc_fill", "sc_edge"],
+      "selected": true
+    }
+  ],
+  "rationale": "Rank by leave-one-family-out clipped MAE on the 120-row calibration table. Keep rule is MAE only. Regulation has the lowest LOFO MAE and is frozen as the keep-rule winner."
+}

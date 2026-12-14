@@ -427,18 +427,15 @@ def write_traps(root: Path, subsets: list[dict]) -> Path:
         )
         # Keep only the knob sequence part before the trailing advice when present.
         knob = rule.split(";")[0].strip().rstrip(".") if rule else "(unknown)"
-        dep = info["dep_miou"]
-        tip_m = info["tip_miou"]
         by_family[fam].append(
-            f"- `{row['subset']}` {knob}; proxy rose, mIoU did not beat deployment "
-            f"({dep:.3f} -> {tip_m:.3f})"
+            f"- {knob}: proxy-only; do not treat as a keep."
         )
 
     lines = [
         "# Proxy traps",
         "",
-        "Proxy rises whose stage-6 mIoU did not beat deployment.",
-        "Loaded by propose as warnings. No rationales.",
+        "Proxy-only failures: the compact proxy rose while the keep that matters did not.",
+        "Loaded by propose as warnings. No scores, no subset ids, no rationales.",
         "",
     ]
     for family in FAMILIES:
@@ -463,19 +460,30 @@ def _append_family_experience_rule(
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_file():
         text = path.read_text()
-        if f"## {arm}" in text and f"Subset: `{subset}`" in text:
+        if f"## {arm}" in text:
             return
     else:
-        text = f"# {family.capitalize()} tune experience\n\n"
+        text = (
+            f"# {family.capitalize()} tune experience\n\n"
+            f"Status: transferable prior for family {family}. "
+            "Fit knobs to the current bore.\n\n"
+        )
+    ov = json.dumps(overrides or {}, sort_keys=True)
     block = "\n".join(
         [
             f"## {arm}",
             "",
-            f"Subset: `{subset}`.",
-            f"Mean IoU: **{miou:.3f}**.",
-            f"Intervention: overrides `{json.dumps(overrides or {}, sort_keys=True)}`.",
-            "Applicability: Stage-6 mIoU beat deployment on this subset.",
-            "Falsifier: Stage-6 mIoU does not beat deployment mIoU.",
+            "Mechanism: Confirmed keep direction for this family.",
+            "",
+            "Observable signature: Not recorded on this arm.",
+            "",
+            f"Intervention: overrides `{ov}`.",
+            "",
+            "Applicability: Family refine keep. Fit the knob to the current bore.",
+            "",
+            "Predicted response: Residual-matched step rises on the current parent.",
+            "",
+            "Falsifier: Cloud signature stays after the intervention.",
             "",
         ]
     )
@@ -496,8 +504,11 @@ def _append_best_gain(
     if not path.is_file():
         return
     text = path.read_text()
-    marker = f"arm=`{arm}`"
-    if marker in text and subset in text:
+    ov = _format_overrides(overrides)
+    if not ov:
+        return
+    gain_line = f"- {ov}"
+    if gain_line in text:
         return
     section = f"## {family}"
     start = text.find(section)
@@ -507,22 +518,14 @@ def _append_best_gain(
     nxt = rest.find("\n## ")
     section_end = len(text) if nxt < 0 else start + len(section) + nxt
     body = text[start:section_end]
-    ov = _format_overrides(overrides)
-    gain_line = (
-        f"- {dep_miou:.3f} -> {miou:.3f} | {ov} | "
-        f"refinement stage-6 on `{subset}` | {marker}"
-    )
     if "### Gain" in body:
-        # Insert after Gain header's blank line block, before ### Pain if present.
         gain_idx = body.find("### Gain")
         after = body[gain_idx:]
         pain_idx = after.find("\n### Pain")
         if pain_idx < 0:
-            insert_at = len(body)
             new_body = body.rstrip() + "\n" + gain_line + "\n"
         else:
             abs_pain = gain_idx + pain_idx
-            # If Gain says "- none yet", replace it.
             gain_block = body[gain_idx:abs_pain]
             if "- none yet" in gain_block:
                 gain_block = re.sub(

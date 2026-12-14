@@ -1,0 +1,28 @@
+{
+  "arm": "recover_irregular_k_obliques",
+  "subset": "4-4",
+  "family": "complex",
+  "action": "replay",
+  "parent": "baseline",
+  "overrides": {
+    "parameters_detecting.json": {
+      "hough_threshold_oblique": 30,
+      "minLineLength_oblique": 65,
+      "maxLineGap_oblique": 70
+    }
+  },
+  "proxy": 0.7543606459486787,
+  "parent_proxy": 0.7357208623309412,
+  "delta": 0.018639783617737438,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.713808694368815,
+    "sc_fill": 0.6785350627574752,
+    "sc_edge": 0.7487155831968061
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "irregular",
+  "rationale": "The irregular K placement makes rigid K-row controls inappropriate, and the prior key-pair prompt expansion was flat because it changed pairing only after candidate lines had already been extracted. This arm instead relaxes the upstream oblique-line detector: a modestly lower Hough threshold, shorter minimum line length, and slightly larger gap allowance should recover fragmented K-side boundaries independently on each ring. Better K boundary retrieval can raise pq_ret and sc_edge while closing dropped K-adjacent regions that depress sc_fill, without altering the validated denoise band or proud cut. Reject if pq_ret does not rise or if false oblique lines reduce sc_edge enough to offset any fill gain.",
+  "start_stage": 4
+}

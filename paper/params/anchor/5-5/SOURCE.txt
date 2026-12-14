@@ -1,0 +1,4 @@
+stage=anchor
+subset=5-5
+family=complex
+note=configs/families/complex

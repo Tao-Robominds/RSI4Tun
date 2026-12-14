@@ -1,0 +1,4 @@
+stage=deployment
+subset=3-7
+family=continuous
+note=development tip / family config

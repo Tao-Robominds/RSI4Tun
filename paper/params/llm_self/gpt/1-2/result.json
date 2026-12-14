@@ -1,0 +1,26 @@
+{
+  "arm": "proud_residual_32mm_accumulation",
+  "subset": "1-2",
+  "family": "staggered",
+  "action": "replay",
+  "parent": "outer_edge_2p83_on_proud26",
+  "overrides": {
+    "parameters_sam.json": {
+      "proud_residual_mm": 32.0
+    }
+  },
+  "proxy": 0.9285887267081998,
+  "parent_proxy": 0.9274962757289822,
+  "delta": 0.0010924509792176185,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7542462856103846,
+    "sc_fill": 0.7113560317423826,
+    "sc_edge": 0.9028732362312244
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "repeating_pattern",
+  "rationale": "The current parent at 26 mm remains fill-limited (sc_fill 0.7104), and the 30 mm probe increased the proxy from 0.92750 to 0.92830 but narrowly missed the acceptance delta, indicating that the proud-residual direction is still positive rather than reversed. Raising proud_residual_mm to 32 mm should accumulate enough additional near-surface lining retention to improve sc_fill and pq_ret through their interaction while preserving the locally optimized mask_r_high=2.83 and stable sc_edge. This single-key change isolates the residual threshold; reject it if the proxy does not exceed the current parent by the required margin or if sc_edge declines as much as sc_fill rises.",
+  "start_stage": 5
+}

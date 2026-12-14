@@ -6,7 +6,7 @@ Reference scores: labelled baseline **0.818**; seeded parent denoise band 3.72â€
 
 Best kept mean IoU so far: **0.869** on `grok/replay_proud_r010_6mm_on_parent_band_3p72_3p85`.
 
-Scan `data/scans/5-1.txt`. Family `complex`. Schema: 7-class (A4=6, B2=7).
+Scan `data/subsets/5-1.txt`. Family `complex`. Schema: 7-class (A4=6, B2=7).
 Arms under `data/development/5-1/grok/tune`.
 
 | model | arm | parent | mIoU | K | B1 | A1 | A2 | A3 | A4 | B2 | BG | spill | kept |

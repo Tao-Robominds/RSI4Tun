@@ -97,7 +97,7 @@ def is_done(root: Path, subset_id: str) -> bool:
 
 
 def scan_path(root: Path, subset_id: str) -> Path:
-    path = Path(root) / "data" / "deployment" / "subsets" / f"{subset_id}.txt"
+    path = Path(root) / "data" / "subsets" / f"{subset_id}.txt"
     if not path.is_file():
         raise FileNotFoundError(f"scan_missing:{path}")
     return path

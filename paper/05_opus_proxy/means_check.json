@@ -1,0 +1,24 @@
+{
+  "sc3": {
+    "n": 27,
+    "mean_mIoU": 0.7841851851851851,
+    "mean_anchor": 0.7582592592592593,
+    "mean_delta_anchor": 0.02592592592592591,
+    "mean_deploy_audit": 0.796888888888889,
+    "wisdom": "live"
+  },
+  "pq_reg": {
+    "n": 27,
+    "mean_mIoU": 0.8051481481481482,
+    "mean_anchor": 0.7582592592592593,
+    "mean_delta_anchor": 0.046888888888888876,
+    "mean_deploy_audit": 0.796888888888889,
+    "wisdom": "frozen_development_step"
+  },
+  "pq_interaction": {
+    "n": 27,
+    "mean_miou": 0.7738888888888888,
+    "mean_delta_anchor": 0.01562962962962966,
+    "wisdom": "live"
+  }
+}

@@ -1,0 +1,17 @@
+Historical disk snapshot from an older machine path (before the archive moved to repo-root `paper/`).
+Kept as cleanup provenance only. Do not treat paths below as current.
+
+Current archive: `paper/` at the repo root (not `data/paper`).
+Removed process trees (see README): `data/transfer`, `data/transfer_llm`, `data/rebuild`, `data/tmp`, paper `06_llm/oneshot`, `params/llm_oneshot`.
+
+---
+12K	/home/drtao/RSI/RSI4Tun/data/development
+116K	/home/drtao/RSI/RSI4Tun/data/anchor
+116K	/home/drtao/RSI/RSI4Tun/data/deployment
+1.1M	/home/drtao/RSI/RSI4Tun/data/transfer_llm
+1.7M	/home/drtao/RSI/RSI4Tun/data/ga
+3.2M	/home/drtao/RSI/RSI4Tun/data/proxy
+3.5M	/home/drtao/RSI/RSI4Tun/data/calibration
+9.1M	/home/drtao/RSI/RSI4Tun/data/paper
+295M	/home/drtao/RSI/RSI4Tun/data/scans
+/dev/sdb1       3.5T  2.6T  998G  73% /mnt/data2

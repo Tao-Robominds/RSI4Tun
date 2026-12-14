@@ -1,0 +1,28 @@
+{
+  "arm": "proud_r010_32mm_on_ts1p13_k860_taper800",
+  "subset": "3-5",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "template_scale_1p13_on_ts1p12",
+  "overrides": {
+    "parameters_sam.json": {
+      "proud_radius_m": 0.1,
+      "proud_residual_mm": 32.0,
+      "template_scale": 1.125
+    }
+  },
+  "proxy": 0.6882464418464391,
+  "parent_proxy": 0.6854380427173401,
+  "delta": 0.0028083991290990262,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.6741942720406789,
+    "sc_fill": 0.6206494013642746,
+    "sc_edge": 0.771847898599066
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The parent sits at proxy 0.6854 with template_scale 1.13, K_height 860, crop_taper_mm 800, and proud_residual_mm 34.0 at radius 0.10. Since template_scale has peaked near 1.13 and proud_residual_mm is flat around 34.0, we propose a joint micro-step to template_scale 1.125 and proud_residual_mm 32.0. This joint adjustment targets the interaction between template size and proud residual to recover fill and edge quality without overshooting the template scale ceiling or over-dropping valid lining points, while keeping the K layout and denoise gates untouched.",
+  "start_stage": 5
+}

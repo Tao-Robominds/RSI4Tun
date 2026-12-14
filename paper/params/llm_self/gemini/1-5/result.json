@@ -1,0 +1,30 @@
+{
+  "arm": "proud_residual_22mm_on_dark1700_best",
+  "subset": "1-5",
+  "family": "staggered",
+  "action": "laptop_rebuild",
+  "parent": null,
+  "overrides": {
+    "parameters_sam.json": {
+      "dark_lining_below": -1700,
+      "proud_residual_mm": 22.0
+    },
+    "parameters_denoising.json": {
+      "smoothing_window_size": 5
+    }
+  },
+  "proxy": 0.939238105698098,
+  "parent_proxy": null,
+  "delta": null,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7598703109747594,
+    "sc_fill": 0.7215530144563752,
+    "sc_edge": 0.8965799026720657,
+    "sc_dist": 43.77754887385796
+  },
+  "kept": true,
+  "reject_reason": null,
+  "rationale": "Laptop refinement tip rebuilt into this tree.",
+  "mIoU": 0.903
+}

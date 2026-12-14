@@ -339,5 +339,20 @@
     ],
     "segment_count": 6,
     "k_layout": "repeating_pattern"
+  },
+  "stsd": {
+    "inner_diameter_m": 5.4,
+    "ring_length_m": 1.5238,
+    "ring_count": 13,
+    "orientation_xy": [
+      0.99999745,
+      -0.00225771
+    ],
+    "segment_count": 6,
+    "k_layout": "repeating_pattern",
+    "h_axis_direction_xy": [
+      0.99999745,
+      -0.00225771
+    ]
   }
 }

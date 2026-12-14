@@ -1,0 +1,26 @@
+{
+  "arm": "proud22_at_dark1640",
+  "subset": "2-5",
+  "family": "staggered",
+  "action": "replay",
+  "parent": "dark1640_proud19_skip_plateau",
+  "overrides": {
+    "parameters_sam.json": {
+      "proud_residual_mm": 22.0
+    }
+  },
+  "proxy": 0.9297450951696737,
+  "parent_proxy": 0.9287005407414606,
+  "delta": 0.0010445544282131625,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7548503568124646,
+    "sc_fill": 0.7151010260529481,
+    "sc_edge": 0.8982907964340661
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "repeating_pattern",
+  "rationale": "The current parent is still fill-limited (sc_fill 0.714 versus sc_edge 0.898), but the rejected -1680/21 arm confounded a larger proud residual with further dark-floor deepening and gained only 0.00076. Hold the validated dark_lining_below=-1640 and all radial, phase, and detection geometry fixed, then raise only proud_residual_mm from 19 to 22 mm. This isolates the residual lever and follows the strong cross-subset evidence that larger residuals recover near-surface lining and improve the PQ\u00d7SC fill interactions after the dark-cut gradient flattens. Expected response is higher sc_fill with pq_ret stable and sc_edge near 0.898; reject if the proxy does not exceed 0.928701 by the required minimum delta or if edge loss matches the fill gain.",
+  "start_stage": 5
+}

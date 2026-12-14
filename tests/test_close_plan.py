@@ -245,79 +245,93 @@ class ClosePlanTests(unittest.TestCase):
             self.assertEqual(summary["architecture_audit"], [])
             self.assertIn("best_lags_kept_tip", summary.get("architecture_repaired") or [])
             text = best_path(root).read_text()
-            self.assertIn("best: 0.872", text)
-            self.assertIn(arm, text)
+            self.assertIn("template_scale=1.02", text)
+            self.assertNotIn("best: 0.872", text)
+            self.assertNotIn("Mean IoU", text)
             loaded = {row["id"]: row for row in load_architecture_audit(root)}
             self.assertEqual(loaded["best_lags_kept_tip"]["status"], "solved")
 
-    def test_delete_search_leftovers_keeps_cited_removes_uncited(self) -> None:
+    def test_delete_search_leftovers_keeps_result_kept_removes_unkept(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             wisdom = root / "dikw/wisdom"
             wisdom.mkdir(parents=True)
             kept = "replay_template_scale_1p02_on_best"
             leftover = "replay_noise_leftover_on_best"
+            pain = "full_theta_low_1p20_from_baseline"
             (wisdom / "continuous_tune_experience.md").write_text(
-                f"# Continuous tune experience\n\n## {kept}\n\nMean IoU: **0.872**.\n"
+                "# Continuous tune experience\n\n## Pain: radical denoise\n"
             )
             best_path(root).write_text(
                 "# Stored best\n\n"
                 "## continuous\n\n"
-                "- scan: 3-1\n"
-                "- floor: 0.850\n"
-                "- best: 0.872\n"
-                f"- arm: `data/development/3-1/grok/tune/{kept}`\n"
+                "- case: continuous\n"
+                "- pack: `configs/families/continuous`\n"
                 "\n### Gain\n\n"
-                f"- 0.850 -> 0.872 | template_scale=1.02 | grow | arm=`{kept}`\n"
+                "- template_scale grow\n"
                 "\n### Pain\n\n"
-                "- mask_theta_low 1.55->1.20 | 0.850 -> 0.642 | stop | "
-                "arm=`full_theta_low_1p20_from_baseline`\n"
+                "- do not open mask_theta_low far\n"
             )
             tune = root / "data/development/3-1/grok/tune"
             tune.mkdir(parents=True)
-            for arm in (kept, leftover, "full_theta_low_1p20_from_baseline"):
+            for arm, is_kept in (
+                (kept, True),
+                (leftover, False),
+                (pain, False),
+            ):
                 (tune / arm).mkdir()
                 (tune / "params" / arm).mkdir(parents=True)
                 (tune / f"{arm}_stages.log").write_text("log\n")
                 (tune / f"{arm}_result.json").write_text(
-                    f'{{"arm":"{arm}","mIoU":0.800,"kept":false}}\n'
+                    f'{{"arm":"{arm}","mIoU":0.800,"kept":{str(is_kept).lower()}}}\n'
                 )
             deleted = delete_search_leftovers(root, "continuous")
             self.assertTrue(any(leftover in path for path in deleted))
+            self.assertTrue(any(pain in path for path in deleted))
             self.assertFalse((tune / leftover).exists())
             self.assertFalse((tune / "params" / leftover).exists())
             self.assertFalse((tune / f"{leftover}_stages.log").exists())
             self.assertTrue((tune / f"{leftover}_result.json").is_file())
             self.assertTrue((tune / kept).is_dir())
-            self.assertTrue((tune / "full_theta_low_1p20_from_baseline").is_dir())
+            self.assertFalse((tune / pain).exists())
 
-    def test_write_best_promotes_continuous_kept_tip(self) -> None:
-        sb.bind_repo(ROOT)
-        previous = sb.existing_best().get("continuous")
-        self.assertIsNotNone(previous)
-        assert previous is not None
-        baseline_prev = sb.FamilyState(
+    def test_render_best_is_gt_free_directions(self) -> None:
+        state = sb.FamilyState(
             family="continuous",
             scan="3-1",
             case="continuous",
             pack="configs/families/continuous",
             floor=0.850,
-            best_miou=0.850,
-            best_arm="data/development/3-1/baseline",
-            pain=list(previous.pain),
+            best_miou=0.902,
+            best_arm="data/development/3-1/grok/tune/replay_proud",
+            gain=[
+                sb.GainLine(
+                    0.850,
+                    0.861,
+                    "mirror_k_geometry=False",
+                    "flip mirror",
+                    "replay_mirror_off_from_baseline",
+                )
+            ],
+            pain=[
+                sb.PainLine(
+                    "3-1",
+                    "mask_theta_low opened far",
+                    "do not open mask_theta_low far",
+                    "full_theta_low_1p20_from_baseline",
+                )
+            ],
+            gain_ok=True,
         )
-        tip = sb.highest_kept_tip("3-1", family="continuous")
-        self.assertIsNotNone(tip)
-        assert tip is not None
-        tip_arm, tip_miou, _tip_dir = tip
-        state = sb.build_family("continuous", baseline_prev)
-        self.assertIsNotNone(state)
-        assert state is not None
-        self.assertAlmostEqual(state.best_miou, tip_miou, places=3)
-        self.assertGreater(state.best_miou, 0.850)
-        self.assertIn(tip_arm, state.best_arm)
-        self.assertTrue(state.gain)
-        self.assertTrue(any(p.arm.endswith("from_baseline") for p in state.pain))
+        rendered = sb.render_best({"continuous": state})
+        self.assertIn("## continuous", rendered)
+        self.assertIn("mirror_k_geometry=False", rendered)
+        self.assertIn("do not open mask_theta_low far", rendered)
+        self.assertNotIn("- best:", rendered)
+        self.assertNotIn("- scan:", rendered)
+        self.assertNotIn("- floor:", rendered)
+        self.assertNotIn("0.850 -> 0.861", rendered)
+        self.assertNotIn("Mean IoU", rendered)
 
 
 if __name__ == "__main__":

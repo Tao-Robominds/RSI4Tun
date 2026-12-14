@@ -6,7 +6,7 @@ Reference scores: labelled baseline **0.850**; target **0.900**.
 
 Best kept mean IoU so far: **0.902** on `grok/replay_proud_r010_6mm_on_replay_proud_r010_4mm_on_replay_crop_taper_800_on_replay_k_height_860_on_replay_k_height_840_on_replay_template_scale_1p02_on_best`.
 
-Scan `data/scans/3-1.txt`. Family `continuous`. Schema: 6-class (B2=6).
+Scan `data/subsets/3-1.txt`. Family `continuous`. Schema: 6-class (B2=6).
 Arms under `data/development/3-1/grok/tune`.
 
 | model | arm | parent | mIoU | K | B1 | A1 | A2 | A3 | B2 | BG | spill | kept |

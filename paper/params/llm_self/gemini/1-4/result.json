@@ -1,0 +1,26 @@
+{
+  "arm": "tighten_oblique_gap_detecting",
+  "subset": "1-4",
+  "family": "staggered",
+  "action": "replay",
+  "parent": "widen_inner_mask_r_low",
+  "overrides": {
+    "parameters_detecting.json": {
+      "maxLineGap_oblique": 35
+    }
+  },
+  "proxy": 0.8915955711172302,
+  "parent_proxy": 0.8895997942068888,
+  "delta": 0.0019957769103413625,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7623212041858027,
+    "sc_fill": 0.7107516358702766,
+    "sc_edge": 0.8476021590852238
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "repeating_pattern",
+  "rationale": "To address the low sc_edge score of 0.845, which is below the 0.85 threshold, we target the line detection stage. Reducing maxLineGap_oblique from 40 to 35 in parameters_detecting.json prevents the Hough transform from over-merging disconnected oblique line segments. This tighter gap tolerance leads to cleaner, more precise segment boundaries along the oblique joints, directly improving the edge alignment metric (sc_edge) and boosting the overall compact proxy score.",
+  "start_stage": 4
+}

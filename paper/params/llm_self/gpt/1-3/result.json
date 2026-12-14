@@ -1,0 +1,27 @@
+{
+  "arm": "deep_proud_two_rung_step",
+  "subset": "1-3",
+  "family": "staggered",
+  "action": "replay",
+  "parent": "dark1850_proud26_joint_step",
+  "overrides": {
+    "parameters_sam.json": {
+      "dark_lining_below": -2000,
+      "proud_residual_mm": 32.0
+    }
+  },
+  "proxy": 0.9437512825442154,
+  "parent_proxy": 0.9425346578175685,
+  "delta": 0.0012166247266468533,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7619093162035645,
+    "sc_fill": 0.7255281760453692,
+    "sc_edge": 0.8947359852390514
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "repeating_pattern",
+  "rationale": "The coupled dark-floor/proud-residual ladder remains the only locally positive direction: -1750/22 reached 0.94119, -1850/26 reached the accepted 0.94253 parent, and -1900/28 still rose to 0.94304 but missed the acceptance delta. Rather than repeat a likely sub-threshold single rung, this advances two established rungs to -2000/32 while leaving the locally optimal 2.70-2.80 radial band and all staggered phase keys unchanged. The accumulated dose should retain additional dim lining and near-surface support, lifting sc_fill and pq_ret enough for their PQ\u00d7SC interactions to clear the current parent; reject if sc_edge declines enough to offset those gains or the proxy fails to exceed 0.94253 by the required margin.",
+  "start_stage": 5
+}

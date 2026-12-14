@@ -1,0 +1,26 @@
+{
+  "arm": "crop_taper_850_after_proud20",
+  "subset": "3-3",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "proud_residual_20mm",
+  "overrides": {
+    "parameters_sam.json": {
+      "crop_taper_mm": 850
+    }
+  },
+  "proxy": 1.0,
+  "parent_proxy": 0.9970820595910326,
+  "delta": 0.0029179404089674232,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.81787798500355,
+    "sc_fill": 0.7953833099554956,
+    "sc_edge": 0.8168756773494349
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The proud_residual_mm sweep has effectively saturated at 20 mm: the 22 mm run improved the raw proxy by only about 0.00069 and was rejected. The most transferable next axis is crop_taper_mm, since moving from 800 to 850 after a saturated proud sweep produced clear gains on continuous subsets 3-2, 3-4, and 3-8. Increasing the taper to 850 should preserve more donor context around template boundaries, improving sc_fill and sc_edge and their PQ interactions while retaining the tuned proud residual, K height, and template scale. This isolated SAM-only change avoids the denoising gates known to collapse the family and respects the fixed-order K layout.",
+  "start_stage": 5
+}

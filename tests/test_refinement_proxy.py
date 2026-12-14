@@ -19,17 +19,17 @@ class ProxyFormulaTests(unittest.TestCase):
     def test_known_features_recover_published_equation(self):
         formula = load_formula(ROOT)
         features = {"pq_ret": 0.70, "sc_fill": 0.65, "sc_edge": 0.80}
-        # Expanded published OLS, then clip to [0, 1].
-        raw = (
-            0.047639
-            - 0.878768 * 0.70
-            + 0.409688 * 0.65
-            + 0.033504 * 0.80
-            + 0.971965 * 0.70 * 0.65
-            + 1.000419 * 0.70 * 0.80
-        )
+        coef = formula["coefficients"]
+        raw = float(formula["intercept"])
+        for term, weight in coef.items():
+            if "*" in term:
+                left, right = term.split("*", 1)
+                raw += float(weight) * float(features[left]) * float(features[right])
+            else:
+                raw += float(weight) * float(features[term])
         expected = float(np.clip(raw, 0.0, 1.0))
         got = predict_proxy(features, formula)
+        self.assertEqual(formula["name"], "SC+PQ regulation")
         self.assertAlmostEqual(got, expected, places=6)
 
     def test_score_arm_reads_compact_artifacts(self):

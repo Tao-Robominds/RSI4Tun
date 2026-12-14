@@ -29,21 +29,27 @@ def load_formula(root: Path, path: Path | None = None) -> dict:
     fit = data.get("formula_fit") or {}
     intercept = fit.get("intercept")
     coefficients = fit.get("coefficients") or {}
-    if intercept is None or not coefficients:
+    if intercept is not None and coefficients:
+        return {
+            "path": str(formula_path),
+            "name": str(fit.get("paper_name") or "SC+PQ regulation"),
+            "metrics": list(fit.get("metrics") or COMPACT_METRICS),
+            "terms": list(fit.get("terms") or coefficients.keys()),
+            "intercept": float(intercept),
+            "coefficients": {str(k): float(v) for k, v in coefficients.items()},
+            "equation": str(fit.get("equation") or ""),
+            "objective": (
+                "raise the SC+PQ regulation proxy score "
+                "(SC base + pq_ret retention correction)."
+            ),
+        }
+    winner = str(data.get("frozen_winner") or "").strip()
+    if not winner:
         raise RuntimeError(f"proxy_formula_incomplete:{formula_path}")
-    return {
-        "path": str(formula_path),
-        "name": str(fit.get("paper_name") or "SC+PQ regulation"),
-        "metrics": list(fit.get("metrics") or COMPACT_METRICS),
-        "terms": list(fit.get("terms") or coefficients.keys()),
-        "intercept": float(intercept),
-        "coefficients": {str(k): float(v) for k, v in coefficients.items()},
-        "equation": str(fit.get("equation") or ""),
-        "objective": (
-            "raise the SC+PQ regulation proxy score "
-            "(SC base + pq_ret retention correction)."
-        ),
-    }
+    named = load_named_formula(root, winner)
+    named["path"] = str(formula_path)
+    named["selection"] = winner
+    return named
 
 
 def load_named_formula(
@@ -66,13 +72,14 @@ def load_named_formula(
         raise RuntimeError(f"proxy_formula_incomplete:{formula_path}:{name}")
     return {
         "path": str(formula_path),
-        "name": str(name),
+        "name": str(entry.get("name") or name),
         "metrics": list(entry.get("metrics") or coefficients.keys()),
         "terms": list(entry.get("terms") or coefficients.keys()),
         "intercept": float(intercept),
         "coefficients": {str(k): float(v) for k, v in coefficients.items()},
         "equation": str(entry.get("equation") or ""),
         "objective": str(entry.get("objective") or f"raise the {name} proxy score."),
+        "key": str(name),
     }
 
 

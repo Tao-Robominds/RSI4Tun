@@ -354,8 +354,11 @@ def existing_best() -> dict[str, FamilyState]:
             elif line.strip() == "### Pain":
                 mode = "pain"
             elif mode == "gain" and line.startswith("- "):
-                # - parent -> new | change | rationale | arm=`...`
-                body = line[2:]
+                # Scored: - parent -> new | change | rationale | arm=`...`
+                # GT-free: - knob direction
+                body = line[2:].strip()
+                if body in {"none yet", "none"}:
+                    continue
                 parts = [p.strip() for p in body.split("|")]
                 if len(parts) >= 4 and "->" in parts[0]:
                     left, right = parts[0].split("->", 1)
@@ -371,8 +374,12 @@ def existing_best() -> dict[str, FamilyState]:
                             arm,
                         )
                     )
+                else:
+                    gain.append(GainLine(0.0, 0.0, body, body, ""))
             elif mode == "pain" and line.startswith("- "):
-                body = line[2:]
+                body = line[2:].strip()
+                if body in {"none yet", "none"}:
+                    continue
                 bits = [p.strip() for p in body.split("|")]
                 if len(bits) >= 3:
                     arm = ""
@@ -384,8 +391,34 @@ def existing_best() -> dict[str, FamilyState]:
                     elif ARM_RE.search(body):
                         match = ARM_RE.search(body)
                         pain.append(
-                            PainLine(bits[0], bits[1], bits[2] if len(bits) > 2 else "", match.group(1))
+                            PainLine(
+                                bits[0],
+                                bits[1],
+                                bits[2] if len(bits) > 2 else "",
+                                match.group(1),
+                            )
                         )
+                elif len(bits) == 2:
+                    pain.append(PainLine(family, bits[0], bits[1], ""))
+                else:
+                    pain.append(PainLine(family, body, body, ""))
+        # GT-free sections omit floor/best/arm; keep directions with sentinel scores.
+        if "best" not in fields and "floor" not in fields:
+            if "case" not in fields and "pack" not in fields and not gain and not pain:
+                continue
+            out[family] = FamilyState(
+                family=family,
+                scan=fields.get("scan", FAMILIES[family]["scan"]),
+                case=fields.get("case", family),
+                pack=fields.get("pack", FAMILIES[family]["pack"]),
+                floor=0.0,
+                best_miou=0.0,
+                best_arm=fields.get("arm", FAMILIES[family]["seed_arm"]),
+                gain=gain,
+                pain=pain,
+                gain_ok=True,
+            )
+            continue
         if "best" not in fields or "floor" not in fields:
             continue
         out[family] = FamilyState(
@@ -497,11 +530,13 @@ def build_family(family: str, previous: FamilyState | None) -> FamilyState | Non
 
 
 def render_best(states: dict[str, FamilyState]) -> str:
+    """Render GT-free gain/pain directions. Scores stay on result JSON."""
     lines = [
         "# Best",
         "",
         "Open this file before a run. One section per family.",
-        "The best is the parent. A best never falls.",
+        "Gain and Pain are transferable knob directions. Scores and pack paths "
+        "live in result JSON and performance notes, not here.",
         "",
     ]
     for family in ("staggered", "complex", "continuous"):
@@ -511,7 +546,7 @@ def render_best(states: dict[str, FamilyState]) -> str:
                 [
                     f"## {family}",
                     "",
-                    "- best: unknown",
+                    "- case: unknown",
                     "- Stop. Do not run this family.",
                     "",
                 ]
@@ -521,38 +556,32 @@ def render_best(states: dict[str, FamilyState]) -> str:
             [
                 f"## {family}",
                 "",
-                f"- scan: {state.scan}",
                 f"- case: {state.case}",
                 f"- pack: `{state.pack}`",
-                f"- floor: {state.floor:.3f}",
-                f"- best: {state.best_miou:.3f}",
-                f"- arm: `{state.best_arm}`",
                 "",
                 "### Gain",
                 "",
             ]
         )
         if not state.gain:
-            if abs(state.best_miou - state.floor) <= 1e-9:
-                lines.append(
-                    f"- {state.floor:.3f} -> {state.best_miou:.3f} | labelled baseline | best is the baseline | arm=`{state.best_arm}`"
-                )
-            else:
-                lines.append("- gain path incomplete")
+            lines.append("- none yet")
         else:
             for g in state.gain:
-                lines.append(
-                    f"- {g.parent_miou:.3f} -> {g.new_miou:.3f} | {g.change} | {g.rationale} | arm=`{g.arm}`"
-                )
+                change = (g.change or "").strip() or "kept rise"
+                lines.append(f"- {change}")
         lines.extend(["", "### Pain", ""])
         if not state.pain:
             lines.append("- none yet")
         else:
             for p in state.pain:
-                line = f"- {p.scan} | {p.error} | {p.stop}"
-                if p.arm:
-                    line += f" | arm=`{p.arm}`"
-                lines.append(line)
+                error = (p.error or "").strip()
+                stop = (p.stop or "").strip()
+                if error and stop:
+                    lines.append(f"- {error} | {stop}")
+                elif stop:
+                    lines.append(f"- {stop}")
+                elif error:
+                    lines.append(f"- {error}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -674,7 +703,7 @@ def rewrite_staggered_experience() -> bool:
         "Status: distilled experience for family staggered. Per-model archives live "
         "under `dikw/knowledge/experience/`.",
         "",
-        "Scan: `data/scans/1-1.txt`.",
+        "Scan: `data/subsets/1-1.txt`.",
         f"Clusters: {len(free_arms)} kept treatments.",
         "",
     ]
@@ -768,11 +797,9 @@ def record(root: Path | None = None, *, dry_run: bool = False) -> dict:
     if not dry_run:
         BEST.parent.mkdir(parents=True, exist_ok=True)
         BEST.write_text(text, encoding="utf-8")
-        written_wisdom = rewrite_family_wisdom()
-        update_wisdom_readme()
+        # Family experience and README are hand-maintained transferable priors.
+        # Do not merge GT score pages back into them.
         lines.append(f"wrote {BEST.relative_to(REPO)}")
-        for path in written_wisdom:
-            lines.append(f"wrote {path}")
     else:
         lines.append("dry-run: best.md not written")
         lines.append(text)

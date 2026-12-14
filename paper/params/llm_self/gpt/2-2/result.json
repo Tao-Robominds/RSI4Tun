@@ -1,0 +1,27 @@
+{
+  "arm": "fill_deep_dark_m1520_proud13",
+  "subset": "2-2",
+  "family": "staggered",
+  "action": "laptop_rebuild",
+  "parent": null,
+  "overrides": {
+    "parameters_sam.json": {
+      "dark_lining_below": -1520,
+      "proud_residual_mm": 13.0
+    }
+  },
+  "proxy": 0.9196893985344293,
+  "parent_proxy": null,
+  "delta": null,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7500124113108413,
+    "sc_fill": 0.71073061249819,
+    "sc_edge": 0.8959361662646131,
+    "sc_dist": 44.26394082740404
+  },
+  "kept": true,
+  "reject_reason": null,
+  "rationale": "Laptop refinement tip rebuilt into this tree.",
+  "mIoU": 0.87
+}

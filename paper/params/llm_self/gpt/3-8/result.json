@@ -1,0 +1,27 @@
+{
+  "arm": "proud30_ts1p118_joint",
+  "subset": "3-8",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "proud28_ts1p1175_joint",
+  "overrides": {
+    "parameters_sam.json": {
+      "proud_residual_mm": 30.0,
+      "template_scale": 1.118
+    }
+  },
+  "proxy": 0.7566803519696242,
+  "parent_proxy": 0.7555715944703396,
+  "delta": 0.0011087574992846294,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7258077773485341,
+    "sc_fill": 0.6407764197236584,
+    "sc_edge": 0.7999294715064886
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The current parent at proud_residual_mm 28 and template_scale 1.1175 scores 0.755572, while proud_residual_mm 30 alone reached 0.755827 but missed the keep threshold, showing a small positive residual gradient. Template scale also retained a small positive gradient from 1.115 to 1.1175 before the joint proud adjustment. A minimal joint step to residual 30 mm and scale 1.118 may combine these sub-threshold gains, improving the weak sc_fill term and its PQ interactions without materially disturbing the already strong sc_edge. This leaves AB_height, K_height, crop taper, denoise gates, fixed K order, ring labels and theta split untouched.",
+  "start_stage": 5
+}

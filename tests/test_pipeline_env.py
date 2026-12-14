@@ -15,7 +15,7 @@ class PipelineEnvTests(unittest.TestCase):
                 root,
                 root / "data/development/sample/tune",
                 root / "configs/families/sample",
-                root / "data/scans/sample.txt",
+                root / "data/subsets/sample.txt",
                 "sample",
                 family="sample",
             )
@@ -25,7 +25,7 @@ class PipelineEnvTests(unittest.TestCase):
             else:
                 os.environ["PROXY4TUN_PARAMS_DIR"] = previous
         self.assertEqual(env["RSI4TUN_OUT_ROOT"], str(root / "data/development/sample/tune"))
-        self.assertEqual(env["RSI4TUN_INPUT_TXT"], str(root / "data/scans/sample.txt"))
+        self.assertEqual(env["RSI4TUN_INPUT_TXT"], str(root / "data/subsets/sample.txt"))
         self.assertEqual(env["RSI4TUN_PARAMS_DIR"], str(root / "configs/families/sample"))
         self.assertEqual(
             env["RSI4TUN_TUNNEL_META"],

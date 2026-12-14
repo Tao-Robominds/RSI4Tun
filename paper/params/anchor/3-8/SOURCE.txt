@@ -1,0 +1,4 @@
+stage=anchor
+subset=3-8
+family=continuous
+note=configs/families/continuous

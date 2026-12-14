@@ -172,60 +172,82 @@ def classify_subset(root: Path, row: dict) -> dict:
     }
 
 
-def write_ga_best(root: Path, subsets: list[dict]) -> Path:
-    """Distilled GA audit under dikw/wisdom/ga/. No rationales."""
-    by_family: dict[str, list[dict]] = {fam: [] for fam in FAMILIES}
-    for row in subsets:
-        fam = row.get("family")
-        if fam in by_family:
-            by_family[fam].append(row)
+def _knob_direction(rule: str) -> str:
+    return rule.split(";")[0].strip().rstrip(".") if rule else "(unknown)"
 
+
+def _aggregate_ga_rules(
+    root: Path, subsets: list[dict], family: str
+) -> tuple[list[str], list[str]]:
+    """Collect unique kept vs do-not-keep knob directions for one family."""
+    kept: list[str] = []
+    avoid: list[str] = []
+    seen_kept: set[str] = set()
+    seen_avoid: set[str] = set()
+    for row in subsets:
+        if row.get("family") != family:
+            continue
+        info = classify_subset(root, row)
+        tip = info["tip"]
+        if info["is_trap"]:
+            rule = info["rules"][0] if info["rules"] else _format_overrides(
+                (tip or {}).get("overrides") or {}
+            )
+            knob = _knob_direction(rule)
+            if knob not in seen_avoid:
+                seen_avoid.add(knob)
+                avoid.append(knob)
+        for rule in info["rules"]:
+            text = str(rule)
+            low = text.lower()
+            if "kept through" in low:
+                knob = _knob_direction(text)
+                if knob not in seen_kept:
+                    seen_kept.add(knob)
+                    kept.append(knob)
+            elif "did not rise" in low:
+                knob = _knob_direction(text)
+                if knob not in seen_avoid:
+                    seen_avoid.add(knob)
+                    avoid.append(knob)
+        if info["miou_rose"] and tip is not None:
+            ov = _format_overrides(tip.get("overrides") or {})
+            if ov and ov not in seen_kept:
+                seen_kept.add(ov)
+                kept.append(ov)
+    return kept, avoid
+
+
+def write_ga_best(root: Path, subsets: list[dict]) -> Path:
+    """Distilled GA audit under dikw/wisdom/ga/. Knob directions only."""
     lines = [
         "# GA best (audit)",
         "",
         "Audit of compact-proxy GA search. Not loaded by propose.",
-        "Scores are compact proxy, not ground-truth mIoU.",
-        "Loaded advice lives in `traps.md` and GT `best.md` / `*_tune_experience.md`.",
-        "Floor mIoU is the expert anchor (`data/anchor`), not grok deployment.",
+        "Loaded advice lives in `traps.md` and the family experience / `best.md` "
+        "knob directions.",
+        "No scores and no subset headings here.",
         "",
     ]
     for family in FAMILIES:
         lines.append(f"## {family}")
         lines.append("")
-        rows = by_family[family]
-        if not rows:
-            lines.extend(["- none yet", ""])
-            continue
-        for row in rows:
-            info = classify_subset(root, row)
-            tip = info["tip"]
-            baseline = info["baseline"]
-            lines.append(f"### subset `{row['subset']}`")
-            lines.append("")
-            if baseline is not None:
-                lines.append(f"- floor_proxy: {float(baseline['proxy']):.3f}")
-            if tip is not None:
-                lines.append(f"- best_proxy: {float(tip['proxy']):.3f}")
-                lines.append(f"- arm: `{tip.get('arm')}`")
-            if info["tip_miou"] is not None:
-                lines.append(f"- stage6_mIoU: {info['tip_miou']:.3f}")
-            if info["anchor_miou"] is not None:
-                lines.append(f"- anchor_mIoU: {info['anchor_miou']:.3f}")
-            if info["is_trap"]:
-                lines.append(
-                    "- verdict: trap (proxy rose, mIoU did not beat expert anchor)"
-                )
-            elif info["miou_rose"]:
-                lines.append("- verdict: mIoU rise")
-            else:
-                lines.append("- verdict: no confirmed mIoU rise")
-            lines.append("")
-            if info["rules"]:
-                lines.append("Rules:")
-                lines.append("")
-                for rule in info["rules"]:
-                    lines.append(f"- {rule}")
-                lines.append("")
+        kept, avoid = _aggregate_ga_rules(root, subsets, family)
+        lines.append("### Kept directions")
+        lines.append("")
+        if kept:
+            for knob in kept:
+                lines.append(f"- {knob}")
+        else:
+            lines.append("- none yet")
+        lines.append("")
+        lines.append("### Do not treat as a keep")
+        lines.append("")
+        if avoid:
+            for knob in avoid:
+                lines.append(f"- {knob}")
+        else:
+            lines.append("- none yet")
         lines.append("")
     path = ga_best_path(root)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -234,47 +256,37 @@ def write_ga_best(root: Path, subsets: list[dict]) -> Path:
 
 
 def write_ga_experience(root: Path, family: str, subsets: list[dict]) -> Path:
-    """Distilled GA family audit under dikw/wisdom/ga/. No rationales."""
+    """Distilled GA family audit under dikw/wisdom/ga/. Knob directions only."""
     path = ga_experience_path(root, family)
     path.parent.mkdir(parents=True, exist_ok=True)
+    kept, avoid = _aggregate_ga_rules(root, subsets, family)
     lines = [
         f"# GA {family} tune experience (audit)",
         "",
         f"Status: distilled GA proxy audit for family {family}. Not loaded by propose.",
-        "Scores are compact proxy, not ground-truth mIoU.",
-        "Floor mIoU is the expert anchor.",
+        "Knob keep vs do-not-keep directions only. No scores, no subset headings.",
+        "",
+        "## Kept directions",
         "",
     ]
-    for row in subsets:
-        if row.get("family") != family:
-            continue
-        info = classify_subset(root, row)
-        lines.append(f"## subset `{row['subset']}`")
-        lines.append("")
-        tip = info["tip"]
-        if tip is not None:
-            lines.append(
-                f"- tip arm=`{tip.get('arm')}` proxy={float(tip['proxy']):.3f}"
-            )
-        if info["tip_miou"] is not None and info["anchor_miou"] is not None:
-            lines.append(
-                f"- stage6_mIoU={info['tip_miou']:.3f} "
-                f"anchor_mIoU={info['anchor_miou']:.3f}"
-            )
-        if info["is_trap"]:
-            lines.append("- trap: proxy rose without mIoU rise over anchor")
-        elif info["miou_rose"]:
-            lines.append("- confirmed: stage-6 mIoU beat expert anchor")
-        for rule in info["rules"]:
-            lines.append(f"- rule: {rule}")
-        lines.append("")
+    if kept:
+        lines.extend(f"- {knob}" for knob in kept)
+    else:
+        lines.append("- none yet")
+    lines.extend(["", "## Do not treat as a keep", ""])
+    if avoid:
+        lines.extend(f"- {knob}" for knob in avoid)
+    else:
+        lines.append("- none yet")
+    lines.append("")
     path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     return path
 
 
 def write_traps(root: Path, subsets: list[dict]) -> Path:
-    """Short trap note per family: proxy rose and stage-6 did not beat expert anchor."""
+    """Short trap note per family: proxy-only failures. No scores or subset ids."""
     by_family: dict[str, list[str]] = {fam: [] for fam in FAMILIES}
+    seen: dict[str, set[str]] = {fam: set() for fam in FAMILIES}
     for row in subsets:
         fam = row.get("family")
         if fam not in by_family:
@@ -286,19 +298,19 @@ def write_traps(root: Path, subsets: list[dict]) -> Path:
         rule = info["rules"][0] if info["rules"] else _format_overrides(
             (tip or {}).get("overrides") or {}
         )
-        knob = rule.split(";")[0].strip().rstrip(".") if rule else "(unknown)"
-        floor = info["anchor_miou"]
-        tip_m = info["tip_miou"]
+        knob = _knob_direction(rule)
+        if knob in seen[fam]:
+            continue
+        seen[fam].add(knob)
         by_family[fam].append(
-            f"- `{row['subset']}` {knob}; proxy rose, mIoU did not beat expert anchor "
-            f"({floor:.3f} -> {tip_m:.3f})"
+            f"- {knob}: proxy-only; do not treat as a keep."
         )
 
     lines = [
         "# GA traps",
         "",
-        "Proxy rises whose stage-6 mIoU did not beat the expert anchor.",
-        "Loaded by GA propose as warnings. No rationales.",
+        "Proxy-only failures: the compact proxy rose while the keep that matters did not.",
+        "Loaded by GA propose as warnings. No scores, no subset ids, no rationales.",
         "",
     ]
     for family in FAMILIES:

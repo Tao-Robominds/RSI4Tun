@@ -28,7 +28,7 @@ paths = ensure_dir(tunnel_id)
 test = pd.read_csv(paths["only_label"])
                                                                                
                                                              
-_gt = np.loadtxt(paths["input_txt"], usecols=(4, 5))
+_gt = np.loadtxt(paths["input_txt"], usecols=(4, 5), comments=("#", "/"))
 if len(_gt) != len(test):
     sys.exit(
         f"GT row count {len(_gt)} != only_label rows {len(test)} "

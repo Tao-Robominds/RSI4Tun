@@ -79,7 +79,7 @@ def pack_dir(root: Path, family: str) -> Path:
 
 def scan_path(root: Path, family: str) -> Path:
     scan = FAMILY_SPECS[family]["scan"]
-    return Path(root) / "data" / "scans" / f"{scan}.txt"
+    return Path(root) / "data" / "subsets" / f"{scan}.txt"
 
 
 def calibration_root(root: Path, family: str) -> Path:

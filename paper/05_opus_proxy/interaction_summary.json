@@ -1,0 +1,147 @@
+{
+  "ok": true,
+  "formula": "pq_interaction",
+  "n": 27,
+  "mean_miou": 0.7738888888888888,
+  "mean_anchor": 0.7582592592592592,
+  "mean_delta_anchor": 0.01562962962962966,
+  "wisdom": "live",
+  "note": "Search used **live** `dikw/wisdom/` (not `dikw/wisdom/development/`). Regulation used the frozen development-step prior.",
+  "rows": [
+    {
+      "subset": "3-7",
+      "mIoU": 0.87,
+      "delta_anchor": 0.025000000000000022
+    },
+    {
+      "subset": "3-2",
+      "mIoU": 0.667,
+      "delta_anchor": 0.03600000000000003
+    },
+    {
+      "subset": "3-3",
+      "mIoU": 0.833,
+      "delta_anchor": 0.02499999999999991
+    },
+    {
+      "subset": "3-4",
+      "mIoU": 0.652,
+      "delta_anchor": 0.030000000000000027
+    },
+    {
+      "subset": "3-5",
+      "mIoU": 0.644,
+      "delta_anchor": 0.05600000000000005
+    },
+    {
+      "subset": "3-6",
+      "mIoU": 0.809,
+      "delta_anchor": -0.026999999999999913
+    },
+    {
+      "subset": "3-8",
+      "mIoU": 0.752,
+      "delta_anchor": 0.029000000000000026
+    },
+    {
+      "subset": "3-9",
+      "mIoU": 0.845,
+      "delta_anchor": 0.025000000000000022
+    },
+    {
+      "subset": "3-10",
+      "mIoU": 0.878,
+      "delta_anchor": 0.025000000000000022
+    },
+    {
+      "subset": "1-2",
+      "mIoU": 0.831,
+      "delta_anchor": 0.05699999999999994
+    },
+    {
+      "subset": "1-3",
+      "mIoU": 0.811,
+      "delta_anchor": -0.051999999999999935
+    },
+    {
+      "subset": "1-4",
+      "mIoU": 0.516,
+      "delta_anchor": -0.08099999999999996
+    },
+    {
+      "subset": "1-5",
+      "mIoU": 0.682,
+      "delta_anchor": -0.007999999999999896
+    },
+    {
+      "subset": "2-1",
+      "mIoU": 0.848,
+      "delta_anchor": -0.02200000000000002
+    },
+    {
+      "subset": "2-2",
+      "mIoU": 0.869,
+      "delta_anchor": 0.19699999999999995
+    },
+    {
+      "subset": "2-3",
+      "mIoU": 0.833,
+      "delta_anchor": 0.03399999999999992
+    },
+    {
+      "subset": "2-4",
+      "mIoU": 0.845,
+      "delta_anchor": 0.01100000000000001
+    },
+    {
+      "subset": "2-5",
+      "mIoU": 0.727,
+      "delta_anchor": -0.15700000000000003
+    },
+    {
+      "subset": "4-1",
+      "mIoU": 0.661,
+      "delta_anchor": -0.07999999999999996
+    },
+    {
+      "subset": "4-2",
+      "mIoU": 0.821,
+      "delta_anchor": 0.03399999999999992
+    },
+    {
+      "subset": "4-3",
+      "mIoU": 0.574,
+      "delta_anchor": 0.019999999999999907
+    },
+    {
+      "subset": "4-4",
+      "mIoU": 0.819,
+      "delta_anchor": 0.03499999999999992
+    },
+    {
+      "subset": "4-5",
+      "mIoU": 0.858,
+      "delta_anchor": 0.04999999999999993
+    },
+    {
+      "subset": "5-2",
+      "mIoU": 0.819,
+      "delta_anchor": 0.025999999999999912
+    },
+    {
+      "subset": "5-3",
+      "mIoU": 0.82,
+      "delta_anchor": 0.05799999999999994
+    },
+    {
+      "subset": "5-4",
+      "mIoU": 0.794,
+      "delta_anchor": 0.03400000000000003
+    },
+    {
+      "subset": "5-5",
+      "mIoU": 0.817,
+      "delta_anchor": 0.041999999999999926
+    }
+  ]
+}

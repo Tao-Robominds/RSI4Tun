@@ -241,7 +241,7 @@ def run_gt_arm(
     tune_root = root / "data/development" / tunnel_id / slug / "tune"
     tune_root.mkdir(parents=True, exist_ok=True)
     family_dir = root / "configs/families" / family
-    scan_path = root / "data/scans" / f"{tunnel_id}.txt"
+    scan_path = root / "data/subsets" / f"{tunnel_id}.txt"
     overrides = filter_overrides(overrides or {}, family=family)
     source_arm = (source_arm or "").strip() or None
 
@@ -993,7 +993,7 @@ def rebuild_gt_shelves(
                 f"Best kept mean IoU so far: **{_fmt(best['mIoU'])}** on "
                 f"`{best.get('model')}/{best.get('arm')}`.",
                 "",
-                f"Scan `data/scans/{tunnel_id}.txt`. Family `{family}`. "
+                f"Scan `data/subsets/{tunnel_id}.txt`. Family `{family}`. "
                 f"Schema: {schema_label(names)}.",
                 f"Arms under `data/development/{tunnel_id}/{model_slug(model_id)}/tune`.",
                 "",

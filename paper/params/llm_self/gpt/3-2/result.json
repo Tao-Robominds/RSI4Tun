@@ -1,0 +1,26 @@
+{
+  "arm": "crop_taper_850_on_proud20",
+  "subset": "3-2",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "proud_r010_20mm",
+  "overrides": {
+    "parameters_sam.json": {
+      "crop_taper_mm": 850
+    }
+  },
+  "proxy": 0.8492266478410844,
+  "parent_proxy": 0.8390836963483326,
+  "delta": 0.010142951492751795,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.823253345584304,
+    "sc_fill": 0.7141470987774112,
+    "sc_edge": 0.7423339749269297
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The proud-residual sweep is effectively saturated at 20 mm: the gains have decayed steadily, while 22 mm and 24 mm were below the keep threshold. The nearby alternatives template_scale=1.03, K_height=880 and proud_radius_m=0.12 also regressed, so they should not be replayed. A moderate crop_taper_mm step from 800 to 850 is an untried, orthogonal SAM-only adjustment that may reduce boundary clipping and improve sc_fill and sc_edge while preserving the strong pq_ret and the tuned proud settings. It leaves the fragile denoise radius and theta gates untouched and respects the fixed-order K layout without ring_label_shifts or ring_theta_split.",
+  "start_stage": 5
+}

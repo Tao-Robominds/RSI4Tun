@@ -1,0 +1,4 @@
+subset,family,arm,mIoU
+1-1,staggered,replay_angle_7p55_on_best_dark_m1380,0.922
+3-1,continuous,replay_proud_r010_6mm_on_replay_proud_r010_4mm_on_replay_crop_taper_800_on_replay_k_height_860_on_replay_k_height_840_on_replay_template_scale_1p02_on_best,0.902
+5-1,complex,replay_proud_r010_6mm_on_parent_band_3p72_3p85,0.869

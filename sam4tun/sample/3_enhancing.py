@@ -435,7 +435,7 @@ from scipy.interpolate import griddata
 from tqdm.auto import tqdm
 from collections import defaultdict
 
-def project_to_depth_map_inter(data1, data2, resolution=0.005, window_size=5, outlier_mode=False):
+def project_to_depth_map_inter(data1, data2, resolution=0.005, window_size=5, outlier_mode=False, theta_pad_m=0.8):
 
                                         
     data1_index = data1['index']
@@ -457,6 +457,9 @@ def project_to_depth_map_inter(data1, data2, resolution=0.005, window_size=5, ou
     x_max = max(data1[0].max(), data2[0].max()) if data2.shape[1] else float(data1[0].max())
     y_min = min(data1[1].min(), data2[1].min()) if data2.shape[1] else float(data1[1].min())
     y_max = max(data1[1].max(), data2[1].max()) if data2.shape[1] else float(data1[1].max())
+    # Room for a K crop that sits on the ring seam. 0.8 m covers the STSD K crop.
+    y_min -= float(theta_pad_m)
+    y_max += float(theta_pad_m)
 
                                
     L = int((y_max - y_min) / resolution)

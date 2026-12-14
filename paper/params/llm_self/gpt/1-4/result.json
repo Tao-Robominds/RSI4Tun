@@ -1,0 +1,16 @@
+{
+  "arm": "baseline",
+  "subset": "1-4",
+  "family": "staggered",
+  "action": "baseline",
+  "parent": null,
+  "overrides": {},
+  "proxy": 0.8876419025488801,
+  "features": {
+    "pq_ret": 0.7607371743946243,
+    "sc_fill": 0.7108464299006224,
+    "sc_edge": 0.8436243760215576
+  },
+  "kept": true,
+  "rationale": "deployment baseline scored with compact proxy"
+}

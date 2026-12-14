@@ -12,7 +12,7 @@ Real SAM4Tun stages:
 
 ```bash
 export RSI4TUN_OUT_ROOT="$PWD/data/development/sample"
-export RSI4TUN_INPUT_TXT="$PWD/data/scans/sample.txt"
+export RSI4TUN_INPUT_TXT="$PWD/data/subsets/sample.txt"
 export RSI4TUN_PARAMS_DIR="$PWD/configs/families/sample"
 export RSI4TUN_TUNNEL_META="$PWD/configs/meta/tunnel_meta.json"
 export RSI4TUN_SUBSET="sample"
@@ -86,7 +86,7 @@ A kept GT arm raises mean IoU strictly above its parent on that scan. Pain is a 
 | `configs/` | Family packs, protocol, verification digests, tunnel meta |
 | `sam4tun/` | Case-specific stages 1–6, shared Segment Anything weights |
 | `venv/` | Local Python environment with CUDA torch |
-| `data/scans/` | Six-column labelled scans |
+| `data/subsets/` | Six-column labelled scans |
 | `data/development/` | Development GT tune outputs |
 | `dikw/data/` | GT tune score tables |
 | `dikw/information/` | Reserved for prior information |
@@ -99,7 +99,7 @@ A kept GT arm raises mean IoU strictly above its parent on that scan. Pain is a 
 
 ### Data layout
 
-Scans live under `data/scans/` with six fields: coordinates, intensity, semantic label, and ring index. Stage scripts read only the columns they need (`usecols`). Tunnel blueprints live under `configs/meta/`. Development GT tune outputs go under `data/development/`.
+Scans live under `data/subsets/` with six fields: coordinates, intensity, semantic label, and ring index. Stage scripts read only the columns they need (`usecols`). Tunnel blueprints live under `configs/meta/`. Development GT tune outputs go under `data/development/`.
 
 `tunnel_meta.json` holds design-blueprint fields: inner diameter, ring length, ring count, orientation, segment count, and K layout. It is keyed by subset id. Stage 1 loads these through the case `helpers/design_blueprint.py` and uses them for diameter, slicing ring count, ring-length checks, drive orientation, and case matching.
 

@@ -1,0 +1,26 @@
+{
+  "arm": "k_height_750_continuation",
+  "subset": "3-6",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "k_height_760_continuation",
+  "overrides": {
+    "parameters_sam.json": {
+      "K_height": 750.0
+    }
+  },
+  "proxy": 0.7949736505564667,
+  "parent_proxy": 0.7937384217281059,
+  "delta": 0.0012352288283608015,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.6947482510592177,
+    "sc_fill": 0.6660065031037541,
+    "sc_edge": 0.840953783551405
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "K_height remains the strongest active axis on subset 3-6: lowering it from 850 to 760 mm produced repeated kept gains, including 0.7902 at 770 and 0.7937 at 760, while template_scale 1.03 was rejected. A further 10 mm step to 750 should tighten the K template vertically and reduce boundary mismatch, with potential gains in pq_ret and the lagging sc_fill while preserving the tuned proud residual and crop taper. This single-key SAM change avoids the fragile denoising gates and leaves the fixed-order K layout untouched.",
+  "start_stage": 5
+}

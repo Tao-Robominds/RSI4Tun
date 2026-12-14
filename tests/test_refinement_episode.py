@@ -89,7 +89,7 @@ class EpisodeTests(unittest.TestCase):
             dep = root / "data/deployment" / subset
             _write_arm(dep, pq_ret=0.60, sc_fill=0.55)
             _write_tunnel_meta(root, subset)
-            scan = root / "data/deployment/subsets" / f"{subset}.txt"
+            scan = root / "data/subsets" / f"{subset}.txt"
             scan.parent.mkdir(parents=True)
             scan.write_text("0 0 0 0 0 0\n", encoding="utf-8")
             (root / "dikw/wisdom").mkdir(parents=True)
@@ -287,7 +287,7 @@ class EpisodeTests(unittest.TestCase):
             dep = root / "data/deployment" / subset
             _write_arm(dep, pq_ret=0.60, sc_fill=0.55)
             _write_tunnel_meta(root, subset)
-            scan = root / "data/deployment/subsets" / f"{subset}.txt"
+            scan = root / "data/subsets" / f"{subset}.txt"
             scan.parent.mkdir(parents=True)
             scan.write_text("0 0 0 0 0 0\n", encoding="utf-8")
             (root / "dikw/wisdom").mkdir(parents=True)
@@ -381,7 +381,7 @@ class EpisodeTests(unittest.TestCase):
             dep = root / "data/deployment" / subset
             _write_arm(dep, pq_ret=0.60, sc_fill=0.55)
             _write_tunnel_meta(root, subset)
-            scan = root / "data/deployment/subsets" / f"{subset}.txt"
+            scan = root / "data/subsets" / f"{subset}.txt"
             scan.parent.mkdir(parents=True)
             scan.write_text("0 0 0 0 0 0\n", encoding="utf-8")
             (root / "dikw/wisdom").mkdir(parents=True)
@@ -472,7 +472,7 @@ class EpisodeTests(unittest.TestCase):
             dep = root / "data/deployment" / subset
             _write_arm(dep, pq_ret=0.60, sc_fill=0.55)
             _write_tunnel_meta(root, subset)
-            scan = root / "data/deployment/subsets" / f"{subset}.txt"
+            scan = root / "data/subsets" / f"{subset}.txt"
             scan.parent.mkdir(parents=True)
             scan.write_text("0 0 0 0 0 0\n", encoding="utf-8")
             (root / "dikw/wisdom").mkdir(parents=True)

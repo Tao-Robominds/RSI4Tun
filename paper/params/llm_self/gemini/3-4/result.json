@@ -1,0 +1,26 @@
+{
+  "arm": "crop_taper_850_on_parent",
+  "subset": "3-4",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "proud_residual_30mm_r010",
+  "overrides": {
+    "parameters_sam.json": {
+      "crop_taper_mm": 850
+    }
+  },
+  "proxy": 0.6483685626384743,
+  "parent_proxy": 0.6419627730172021,
+  "delta": 0.006405789621272251,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.6936518019734892,
+    "sc_fill": 0.5952102655316986,
+    "sc_edge": 0.7392107563509872
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "Since the proud_residual_mm sweep has saturated at 30 mm (with 34 mm being rejected), we pivot to the fill-side knobs as suggested by the family experience. Increasing crop_taper_mm from 800 to 850 on the current parent should provide more donor context at the block edges, preventing the templates from being clipped and thus improving the sc_fill and sc_edge scores without disturbing the established proud lining drop geometry.",
+  "start_stage": 5
+}

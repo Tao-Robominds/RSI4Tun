@@ -1,0 +1,26 @@
+{
+  "arm": "outer_edge_2p825_bisect",
+  "subset": "2-1",
+  "family": "staggered",
+  "action": "replay",
+  "parent": "outer283_proud32_fill",
+  "overrides": {
+    "parameters_denoising.json": {
+      "mask_r_high": 2.825
+    }
+  },
+  "proxy": 0.9172475463903746,
+  "parent_proxy": 0.915742460088242,
+  "delta": 0.001505086302132641,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.7516276748122749,
+    "sc_fill": 0.7144608830988448,
+    "sc_edge": 0.8856333149649689
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "repeating_pattern",
+  "rationale": "The current best sits at mask_r_high=2.83 with proud_residual_mm=32.0, while both 2.84 probes regressed sharply, showing that the outer radial edge has crossed into background spill above 2.83. The lower-side 2.82 setting was measured only with a much smaller 24 mm proud residual, so it does not bracket the optimum on the current retention pack. Tightening only the outer edge to 2.825 is a conservative bisection that should remove marginal outer-shell noise and improve sc_edge and pq_ret while the permissive 32 mm proud threshold preserves sc_fill. All phase, K geometry, dark-cut, inner-mask, and proud settings remain fixed, so the proxy change isolates this boundary refinement.",
+  "start_stage": 2
+}

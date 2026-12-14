@@ -194,7 +194,7 @@ class GaEpisodeLoopTests(unittest.TestCase):
             dep = root / "data/deployment" / subset
             _write_arm(dep, pq_ret=0.60, sc_fill=0.55)
             _write_tunnel_meta(root, subset)
-            scan = root / "data/deployment/subsets" / f"{subset}.txt"
+            scan = root / "data/subsets" / f"{subset}.txt"
             scan.parent.mkdir(parents=True)
             scan.write_text("0 0 0 0 0 0\n", encoding="utf-8")
             (root / "dikw/wisdom").mkdir(parents=True)
@@ -367,23 +367,28 @@ class GaClosePlanTests(unittest.TestCase):
             ga_best = ga_best_path(root).read_text()
             self.assertTrue(str(ga_best_path(root)).endswith("dikw/wisdom/ga/ga_best.md"))
             self.assertIn("## staggered", ga_best)
-            self.assertIn("arm: `ga_gain`", ga_best)
-            self.assertIn("verdict: mIoU rise", ga_best)
+            self.assertIn("Kept directions", ga_best)
             self.assertIn("proud_residual_mm", ga_best)
+            self.assertNotIn("verdict: mIoU rise", ga_best)
+            self.assertNotIn("### subset", ga_best)
 
             experience = ga_experience_path(root, "staggered").read_text()
-            self.assertIn("## subset `1-3`", experience)
-            self.assertIn("confirmed: stage-6 mIoU beat expert anchor", experience)
+            self.assertIn("## Kept directions", experience)
+            self.assertIn("proud_residual_mm", experience)
+            self.assertNotIn("## subset", experience)
+            self.assertNotIn("stage6_mIoU", experience)
 
             traps = ga_traps_path(root).read_text()
             self.assertIn("## staggered", traps)
             self.assertIn("- none yet", traps)
 
-            # Confirmed gain appended into GT ledgers.
+            # Confirmed keep direction appended into family ledgers (GT-free).
             best_after = (wisdom / "best.md").read_text()
-            self.assertIn("arm=`ga_gain`", best_after)
+            self.assertIn("proud_residual_mm", best_after)
+            self.assertNotIn("arm=`ga_gain`", best_after)
             fam_exp = (wisdom / "staggered_tune_experience.md").read_text()
             self.assertIn("## ga_gain", fam_exp)
+            self.assertNotIn("Mean IoU", fam_exp)
 
             self.assertTrue((tune / "ga_gain").is_dir())
             self.assertTrue((tune / "baseline").is_dir())

@@ -1,7 +1,7 @@
 {
   "python": "3.12",
   "requirements": "requirements.txt",
-  "scans": "data/scans",
+  "scans": "data/subsets",
   "sam_checkpoint": "sam4tun/segment-anything/sam_vit_h_4b8939.pth",
   "donors": {
     "1-1": {

@@ -1,0 +1,4 @@
+stage=anchor
+subset=1-5
+family=staggered
+note=configs/families/staggered

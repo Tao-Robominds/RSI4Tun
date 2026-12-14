@@ -1,0 +1,28 @@
+{
+  "arm": "ts1p125_proud32",
+  "subset": "3-5",
+  "family": "continuous",
+  "action": "replay",
+  "parent": "ts1p13_on_k860_taper800",
+  "overrides": {
+    "parameters_sam.json": {
+      "template_scale": 1.125,
+      "proud_radius_m": 0.1,
+      "proud_residual_mm": 32.0
+    }
+  },
+  "proxy": 0.6882464418464391,
+  "parent_proxy": 0.6854380427173401,
+  "delta": 0.0028083991290990262,
+  "min_delta": 0.001,
+  "features": {
+    "pq_ret": 0.6741942720406789,
+    "sc_fill": 0.6206494013642746,
+    "sc_edge": 0.771847898599066
+  },
+  "kept": true,
+  "reject_reason": null,
+  "k_layout": "fixed_order",
+  "rationale": "The current parent is near a shallow joint optimum: template_scale 1.13 improved the proxy, while 1.14 overshot, and the proud-residual response has flattened around 32\u201334 mm. Moving to the midpoint template scale of 1.125 while tightening the residual from 34 to 32 mm should preserve the fill gains from enlarged K/AB templates while reducing boundary spill, improving pq_ret and sc_fill without sacrificing the already strong sc_edge. This changes only the two interacting SAM geometry knobs, retains K_height 860 and crop_taper_mm 800, avoids the destructive denoise radius and theta gates, and respects the fixed-order K layout without ring_label_shifts or ring_theta_split.",
+  "start_stage": 5
+}

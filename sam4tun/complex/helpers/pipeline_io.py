@@ -59,7 +59,7 @@ def prepare_output_dir(tunnel_id: str, *, overwrite: bool = False, resume: bool 
 def artifact_paths(tunnel_id: str) -> dict[str, str]:
     d = pipeline_dir(tunnel_id)
     input_override = (os.environ.get("RSI4TUN_INPUT_TXT") or os.environ.get("PROXY4TUN_INPUT_TXT") or "").strip()
-    input_txt = input_override or os.path.join(REPO_ROOT, "data", "scans", f"{tunnel_id}.txt")
+    input_txt = input_override or os.path.join(REPO_ROOT, "data", "subsets", f"{tunnel_id}.txt")
     sam_pkg = os.path.join(SAM4TUN_ROOT, "segment-anything")
     return {
         "input_txt": input_txt,
