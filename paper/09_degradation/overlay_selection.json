@@ -1,0 +1,101 @@
+{
+  "frozen": true,
+  "families": [
+    {
+      "family": "staggered",
+      "source_arm": "sobol_004",
+      "source_gt_miou": 0.043,
+      "source_pack": "/home/boringtao/Projects/RSI4Tun/data/calibration/staggered/params/sobol_004",
+      "keys": [
+        "denoising.mask_r_low",
+        "denoising.mask_r_high",
+        "sam.angle",
+        "sam.dark_lining_below",
+        "sam.proud_radius_m",
+        "sam.proud_residual_mm",
+        "sam.K_height",
+        "denoising.grad_threshold"
+      ],
+      "overlay": {
+        "parameters_denoising.json": {
+          "mask_r_low": 2.617678070627153,
+          "mask_r_high": 2.7266098905913534,
+          "grad_threshold": 0.619528951542452
+        },
+        "parameters_sam.json": {
+          "angle": 6.976365297287702,
+          "dark_lining_below": -1269.2846396192908,
+          "proud_radius_m": 0.05785991363227368,
+          "proud_residual_mm": 6.3185130432248116,
+          "K_height": 983.8500955086947
+        }
+      }
+    },
+    {
+      "family": "continuous",
+      "source_arm": "sobol_012",
+      "source_gt_miou": 0.043,
+      "source_pack": "/home/boringtao/Projects/RSI4Tun/data/calibration/continuous/params/sobol_012",
+      "keys": [
+        "denoising.mask_r_low",
+        "denoising.mask_r_high",
+        "denoising.mask_theta_low",
+        "denoising.mask_theta_high",
+        "sam.angle",
+        "sam.proud_radius_m",
+        "sam.proud_residual_mm",
+        "sam.template_scale",
+        "sam.K_height",
+        "sam.crop_taper_mm",
+        "denoising.grad_threshold"
+      ],
+      "overlay": {
+        "parameters_denoising.json": {
+          "mask_r_low": 2.7901198593899608,
+          "mask_r_high": 2.910617544874549,
+          "mask_theta_low": 2.4990296263247727,
+          "mask_theta_high": 18.024362101778387,
+          "grad_threshold": 0.2843675107695162
+        },
+        "parameters_sam.json": {
+          "angle": 7.516217949688436,
+          "proud_radius_m": 0.1,
+          "proud_residual_mm": 6.0,
+          "template_scale": 1.0692424234747888,
+          "K_height": 819.9902000278234,
+          "crop_taper_mm": 558.6809657514095
+        }
+      }
+    },
+    {
+      "family": "complex",
+      "source_arm": "explore_004",
+      "source_gt_miou": 0.036,
+      "source_pack": "/home/boringtao/Projects/RSI4Tun/data/calibration/complex/params/explore_004",
+      "keys": [
+        "denoising.mask_r_low",
+        "denoising.mask_r_high",
+        "sam.angle",
+        "sam.proud_radius_m",
+        "sam.proud_residual_mm",
+        "sam.K_height",
+        "sam.crop_taper_mm",
+        "denoising.grad_threshold"
+      ],
+      "overlay": {
+        "parameters_denoising.json": {
+          "mask_r_low": 3.5767727890708683,
+          "mask_r_high": 3.727544283405673,
+          "grad_threshold": 0.5878022884482675
+        },
+        "parameters_sam.json": {
+          "angle": 7.918741570766858,
+          "proud_radius_m": 0.11315661915683745,
+          "proud_residual_mm": 9.01607877518974,
+          "K_height": 1172.4868151992225,
+          "crop_taper_mm": 833.5153367011595
+        }
+      }
+    }
+  ]
+}

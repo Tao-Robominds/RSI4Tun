@@ -55,9 +55,9 @@ GATE_LINING_ARM = "lining_side_half_k"
 GATE_EXPERT_ARM = "expert_geometry"
 STAGED_CLIMB_NAME = "staged_climb"
 SITE_SEGMENT_ORDER = ["K", "B2", "A3", "A2", "A1", "B1"]
-STATIONS = ("2-11", "6-1")
-DEFAULT_STATION = "2-11"
-FAMILY_PRIOR_REL = Path("data") / "stsd" / "2-11" / "family_prior"
+STATIONS = ("12-1", "6-1")
+DEFAULT_STATION = "12-1"
+FAMILY_PRIOR_REL = Path("data") / "stsd" / "12-1" / "family_prior"
 EXPERT_PACK_REL = Path("configs") / "stsd" / "expert"
 STRUCTURAL_SAM_PINS = frozenset(
     {
@@ -280,7 +280,7 @@ def station_scan_path(root: Path, station: str) -> Path:
 
 def station_scored_rings(station: str) -> tuple[int | None, int | None]:
     key = resolve_station(station)
-    if key == "2-11":
+    if key == "12-1":
         return SCORED_RING_LO, SCORED_RING_HI
     return None, None
 
@@ -506,7 +506,7 @@ def prepare_site_prior_baseline(
         ),
         "start_stage": FROZEN_START_STAGE,
         "miou": float(miou["miou"]),
-        "miou_rings_2_11": float(miou["miou"]) if station == "2-11" else None,
+        "miou_rings_2_11": float(miou["miou"]) if station == "12-1" else None,
         "miou_classes": miou.get("classes") or {},
         "scored_rings": miou.get("scored_rings") or [],
     }
@@ -861,7 +861,7 @@ def propose_stsd_try(
         include_traps=False,
     )
     frozen_note = (
-        "\nDepth is frozen (data/stsd/2-11/frozen). Stages 1-3 do not run.\n"
+        "\nDepth is frozen (data/stsd/12-1/frozen). Stages 1-3 do not run.\n"
         "Only parameters_detecting.json and parameters_sam.json overrides "
         "take effect.\n"
         "Ignore unfold/denoise/enhance interventions.\n"
@@ -1234,7 +1234,7 @@ def apply_force_gate(
         ring_hi=ring_hi,
     )
     entry["miou"] = float(miou["miou"])
-    entry["miou_rings_2_11"] = float(miou["miou"]) if station == "2-11" else None
+    entry["miou_rings_2_11"] = float(miou["miou"]) if station == "12-1" else None
     entry["miou_classes"] = miou.get("classes") or {}
     entry["scored_rings"] = miou.get("scored_rings") or []
     _write_json(tune_root / f"{name}_result.json", entry)
@@ -2097,7 +2097,7 @@ def main(argv: list[str] | None = None) -> int:
         "--station",
         default=DEFAULT_STATION,
         choices=STATIONS,
-        help="STSD station for staged climb (default 2-11)",
+        help="STSD station for staged climb (default 12-1)",
     )
     args = parser.parse_args(argv)
     root = args.root or Path(__file__).resolve().parents[2]

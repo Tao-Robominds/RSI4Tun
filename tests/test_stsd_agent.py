@@ -60,7 +60,7 @@ class BlueprintTests(unittest.TestCase):
     def test_frozen_depth_requires_png_without_npy(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            frozen = root / "data" / "stsd" / "2-11" / "frozen"
+            frozen = root / "data" / "stsd" / "12-1" / "frozen"
             frozen.mkdir(parents=True)
             (frozen / "depth_map.png").write_bytes(b"png")
             (frozen / "state.pkl").write_bytes(b"stub")
@@ -298,11 +298,11 @@ class EpisodeWireTests(unittest.TestCase):
             stsd_exp = root / "data/stsd"
             stsd_exp.mkdir(parents=True)
             (stsd_exp / "experiences.md").write_text("# stsd\n", encoding="utf-8")
-            frozen = stsd_exp / "2-11" / "frozen"
+            frozen = stsd_exp / "12-1" / "frozen"
             frozen.mkdir(parents=True)
             (frozen / "depth_map.png").write_bytes(b"png")
             (frozen / "state.pkl").write_bytes(b"stub")
-            expert = stsd_exp / "2-11" / "expert_0830"
+            expert = stsd_exp / "12-1" / "expert_0830"
             (expert / "run").mkdir(parents=True)
             (expert / "params").mkdir(parents=True)
             for name in (
@@ -322,7 +322,7 @@ class EpisodeWireTests(unittest.TestCase):
                 "parameters_enhancing.json",
             ):
                 (expert / "params" / fname).write_text("{}\n", encoding="utf-8")
-            scan = root / "data/subsets/stsd_2-11.txt"
+            scan = root / "data/subsets/stsd_12-1.txt"
             scan.parent.mkdir(parents=True)
             scan.write_text(
                 "//X Y Z I Segment Ring\n0 0 0 0 0 0\n", encoding="utf-8"
@@ -466,7 +466,7 @@ class EpisodeWireTests(unittest.TestCase):
             self.assertTrue(warm["kept"])
             self.assertEqual(propose_order[0][0], WARMSTART_ARM)
             choice = json.loads(
-                (root / "data/stsd/2-11/opus/pq_reg/family_choice.json").read_text(
+                (root / "data/stsd/12-1/opus/pq_reg/family_choice.json").read_text(
                     encoding="utf-8"
                 )
             )
@@ -483,7 +483,7 @@ class EpisodeWireTests(unittest.TestCase):
                 meta_data["stsd"]["ring_length_m"],
                 TUNNEL_META["ring_length_m"],
             )
-            ledger = (root / "data/stsd/2-11/opus/pq_reg/stsd.md").read_text(
+            ledger = (root / "data/stsd/12-1/opus/pq_reg/stsd.md").read_text(
                 encoding="utf-8"
             )
             self.assertIn("Stop:", ledger)

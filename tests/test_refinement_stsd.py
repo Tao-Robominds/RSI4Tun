@@ -46,7 +46,7 @@ class PromptLogicRenameTests(unittest.TestCase):
             self.assertNotIn("codebook", text.lower())
             self.assertIn("segment_order", text)
             self.assertIn("STSD", text)
-            self.assertNotIn("2-11", text)
+            self.assertNotIn("12-1", text)
             self.assertNotIn("6-1", text)
             self.assertNotIn("Mean IoU", text)
             self.assertNotIn("0.905", text)
@@ -176,12 +176,12 @@ def _seed_episode_tree(root: Path) -> None:
         (wisdom / f"{family}_tune_experience.md").write_text(
             body, encoding="utf-8"
         )
-    frozen = root / "data/stsd/2-11/frozen"
+    frozen = root / "data/stsd/12-1/frozen"
     frozen.mkdir(parents=True)
     (frozen / "depth_map.png").write_bytes(b"png")
     (frozen / "state.pkl").write_bytes(b"stub")
     (frozen / "depth_float.npy").write_bytes(b"float")
-    expert = root / "data/stsd/2-11/expert_0830"
+    expert = root / "data/stsd/12-1/expert_0830"
     (expert / "run").mkdir(parents=True)
     (expert / "params").mkdir(parents=True)
     for name in (
@@ -201,7 +201,7 @@ def _seed_episode_tree(root: Path) -> None:
         "parameters_enhancing.json",
     ):
         (expert / "params" / fname).write_text("{}\n", encoding="utf-8")
-    scan = root / "data/subsets/stsd_2-11.txt"
+    scan = root / "data/subsets/stsd_12-1.txt"
     scan.parent.mkdir(parents=True)
     scan.write_text("//X Y Z I Segment Ring\n0 0 0 0 0 0\n", encoding="utf-8")
     cal = root / "data/calibration"
@@ -426,7 +426,7 @@ class LockedDepthEpisodeTests(unittest.TestCase):
             self.assertIn("Proxy: pq_reg", ledger)
             self.assertEqual(summary.get("best_miou"), 0.262)  # mocked rings score
             choice = json.loads(
-                (root / "data/stsd/2-11/opus/pq_reg/family_choice.json").read_text(
+                (root / "data/stsd/12-1/opus/pq_reg/family_choice.json").read_text(
                     encoding="utf-8"
                 )
             )
@@ -720,7 +720,7 @@ class StagedClimbHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _seed_episode_tree(root)
-            site = root / "data/stsd/2-11/family_prior/site_prior"
+            site = root / "data/stsd/12-1/family_prior/site_prior"
             (site / "run").mkdir(parents=True)
             (site / "params").mkdir(parents=True)
             for name in (

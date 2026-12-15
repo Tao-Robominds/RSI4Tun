@@ -6,10 +6,10 @@ from pathlib import Path
 SUBSET_ID = "stsd"
 PIPELINE_FAMILY = "stsd"
 FAMILIES = ("staggered", "continuous", "complex")
-SCAN_NAME = "stsd_2-11.txt"
-FROZEN_DEPTH_REL = Path("data") / "stsd" / "2-11" / "frozen"
-EXPERT_ARM_REL = Path("data") / "stsd" / "2-11" / "expert_0830"
-TUNE_ROOT_REL = Path("data") / "stsd" / "2-11"
+SCAN_NAME = "stsd_12-1.txt"
+FROZEN_DEPTH_REL = Path("data") / "stsd" / "12-1" / "frozen"
+EXPERT_ARM_REL = Path("data") / "stsd" / "12-1" / "expert_0830"
+TUNE_ROOT_REL = Path("data") / "stsd" / "12-1"
 
 SITE_ORIENTATION = [0.99999745, -0.00225771]
 
