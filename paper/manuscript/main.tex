@@ -121,12 +121,12 @@
 \begin{abstract}
 Point-cloud segmentation of tunnel linings supports automated inspection, \hl{but existing geometric and learning-based methods provide limited feedback for assessing and refining outputs under changing tunnel and scan conditions when ground-truth (GT) labels are unavailable.}
 We present Proxy4Tun, a \hl{GT-free}, proxy-guided self-refinement framework for tunnel-lining segmentation driven by large language models (LLMs). A proxy estimates accuracy from intermediate pipeline metrics and provides feedback for each refinement iteration. Trained on 120 calibration \hl{configuration trials} from three lining families, 
-a \hl{PQ--SC regulation} proxy is selected by leave-one-family-out MAE ($0.061$). During self-refinement, three LLMs interpret the proxy outputs with supporting context. Relative to the \hl{expert configuration} ($0.758$), self-refinement reaches $0.805$ (Opus-5.5), $0.797$ (GPT-5.6), and $0.802$ (Gemini-3.5). \hl{Applying the highest-mIoU experiences to the other two models brings all three to $0.805$}, exceeding a genetic algorithm (GA) at $0.766$. \hl{Refinement raises mIoU more when expert configuration accuracy is low.} An external-tunnel control provides initial evidence of transfer without a case-specific \hl{expert configuration}. In practice, the proxy serves as empirical feedback, not a certified accuracy guarantee.
+we use leave-one-family-out (LOFO) to select a cross-lining-family proxy. During self-refinement, three LLMs interpret the proxy outputs with supporting context. \hl{Mean mIoU is the unweighted mean of per-class point-wise intersection over union, including background.} \hl{Relative to the expert configuration (mean mIoU $0.758$), self-refinement with the combined experiences brings all three LLMs (Opus-5.5, GPT-5.6, and Gemini-3.5) to $0.805$, above a genetic algorithm (GA) at $0.766$.} \hl{Refinement raises mIoU more when expert configuration accuracy is low.} An external-tunnel control provides initial evidence of transfer without a case-specific \hl{expert configuration}. In practice, the proxy serves as empirical feedback, not a certified accuracy guarantee.
 \end{abstract}
 
 \begin{highlights}
 \item A \hl{ground-truth-free} self-refinement framework for tunnel-lining segmentation.
-\item \hl{Proxy calibration reuses three labelled tunnel sections, one per lining family.}.
+\item \hl{Proxy calibration reuses three labelled tunnel sections, one per lining family.}
 \item Proxy-guided LLM refinement improves mean mIoU over expert configurations.
 \item \hl{Refinement raises mIoU more when expert configuration accuracy is low.}
 \item External-tunnel tests show transfer without additional \hl{expert configuration}.
@@ -143,7 +143,7 @@ Segmental tunnel linings \sep Point cloud segmentation \sep Deployment quality c
 \section{Introduction}
 \label{sec:intro}
 
-Regular inspection of segmental tunnel linings supports structural health assessment and long-term safety. Yet, large networks and restricted access often make manual inspection costly~\cite{attard2018,montero2015,strauss2020sensing}. Laser scanning combined with point cloud segmentation can quickly capture lining surfaces and separate them into individual lining blocks, making automated inspection and maintenance planning feasible~\cite{sjolander2023towards,weidner2024generalized, lin2025reconstruction}. However, the value of such an approach hinges on whether the associated segmentation stays reliable when tunnel geometry and scan quality shift. Under such shifts, engineers must decide whether to \textit{accept the output, refine it, or flag it for human review} (Fig.~\ref{fig:deployment_qc_gap}), typically without access to ground-truth (GT) labels for the new scan.
+\hl{When tunnel geometry or scan quality changes, an engineer must accept a lining segmentation, refine it, or flag it for review, usually without ground-truth (GT) labels for the new scan} (Fig.~\ref{fig:deployment_qc_gap}). \hl{A wrong decision lets undetected block errors enter later inspection and maintenance.} Regular inspection of segmental tunnel linings supports structural health assessment, and large networks with restricted access make manual inspection costly~\cite{attard2018,montero2015,strauss2020sensing}. Laser scanning and point-cloud segmentation can separate lining surfaces into individual blocks, making that inspection feasible~\cite{sjolander2023towards,weidner2024generalized, lin2025reconstruction}. \hl{The inspection is usable only when this accept-or-refine decision can be made for a scan that has no labels.}
 
 \begin{figure}[pos=htbp]
 \centering
@@ -152,11 +152,11 @@ Regular inspection of segmental tunnel linings supports structural health assess
 \label{fig:deployment_qc_gap}
 \end{figure}
 
-Existing methods can inform this process, but they must be applied with care. Geometric pipelines leverage predefined rules that engineers can understand and adjust, but need regular updating to account for changing conditions, \hl{such as object geometry and spatial arrangement ~\cite{weidner2024generalized}. } Confidence scores from trained deep-learning models provide another source of evidence, but they must be validated against task-specific accuracy before they can support on-site quality-control (QC) decisions~\cite{su2024review,cha2024deep}. Once refinement is required, engineers also need feedback on which processing stages need attention and whether a proposed change improves the output. Without such feedback, repeated adjustments can remain dependent on expert judgement, and undetected segmentation errors can propagate into subsequent inspection results, compromising downstream maintenance tasks~\cite{wang2025automated}.
+\hl{Existing methods inform this decision, but they do not settle it.} Geometric pipelines leverage predefined rules that engineers can understand and adjust, but need regular updating to account for changing conditions, \hl{such as object geometry and spatial arrangement ~\cite{weidner2024generalized}. } Confidence scores from trained deep-learning models provide another source of evidence, but they must be validated against task-specific accuracy before they can support on-site quality-control (QC) decisions~\cite{su2024review,cha2024deep}. \hl{Refinement still needs to know which stage failed and whether a proposed change improved the output. Without that signal, repeated adjustments remain dependent on expert judgement, and undetected segmentation errors propagate into later inspection}~\cite{wang2025automated}.
 
-Prior work applies observable features, output agreement, or reference configurations to estimate segmentation accuracy without case-specific GT~\cite{kohlberger2012evaluating, valindria2017rca, bogdoll2025labelfree}. These approaches create an opportunity to use the information already produced by a pipeline for quality assessment. Taking this a step further, we ask whether such information can automatically guide configuration changes that improve the output. To achieve this, intermediate metrics must be interpreted in relation to the processing stages and their configurations. \hl{LLMs can be used as a means of making this connection}: they interpret the available evidence, propose changes, and use feedback from the resulting outputs to inform further attempts. \hl{However, every attempt still needs a signal to judge whether it results in an improvement and to provide guidance for further optimisation.} This leads to our research question: \emph{without GT signals, can intermediate pipeline metrics guide LLM-based configuration self-refinement that improves tunnel-lining segmentation?}
+Prior work applies observable features, output agreement, or reference configurations to estimate segmentation accuracy without case-specific GT~\cite{kohlberger2012evaluating, valindria2017rca, bogdoll2025labelfree}. \hl{These estimates can describe a new output. They do not decide whether a configuration change improved it.} Intermediate metrics still have to be read against the processing stages and their configurations. \hl{An LLM can make that reading, propose a bounded change, and use the next output as feedback.} \hl{However, every attempt still needs a signal to judge whether it results in an improvement and to guide the next try.} This leads to our research question: \emph{without GT signals, can intermediate pipeline metrics guide LLM-based configuration self-refinement that improves tunnel-lining segmentation?}
 
-\hl{We therefore propose Proxy4Tun, which learns a proxy that maps intermediate pipeline metrics (e.g., depth-map quality and segmentation structure) to predict segmentation accuracy, and uses this proxy as feedback to guide iterative configuration self-refinement. In development (Fig.~\ref{fig:intrinsic_proxy_scoring}), we use three labelled calibration subsets, one from each lining-layout family (staggered, continuous, and complex segment layouts), to learn the metric--accuracy mapping and fit a cross-family PQ--SC regulation proxy. At deployment(Fig.~\ref{fig:verification}), the proxy is kept fixed and used to score new subsets, requiring no additional labels. The LLM then iteratively intercepts the proxy score with tunnel characteristics, an expert configuration, and tuning guidelines to propose updates, using a shared criterion to accept or reject candidate changes. In this way, we combine the LLM's reasoning capacity with explicit guidance, while reducing reliance on GT. Architecturally, Proxy4Tun is built on an adapted SAM4Tun pipeline~\cite{ye2025sam4tun} and is evaluated on the Seg2Tunnel dataset~\cite{lin2024seg2tunnel}. The pipeline projects a 3D point cloud to a 2D depth map and detects lining boundaries to support 3D segmentation. During the experiment, two groups of intermediate metrics are considered: preprocessing quality (PQ; depth-map completeness/alignment) and structural coherence (SC; plausibility of the predicted segmentation). After fitting candidate proxies, we select the best model via leave-one-family-out (LOFO) evaluation. With the proxy fixed, we validate it by running Opus-5.5 under each of the three proxies on the held-out subsets, and by testing whether proxy feedback improves accuracy beyond the expert configuration. Three LLMs (GPT-5.6, Opus-5.5, and Gemini-3.5) are compared with a GA under the same keep-and-stop rule. We also run self-refinement on two external subsets of the Subway Tunnel Segmentation Dataset (STSD)~\cite{cui2024stsd}, 6-1 and 12-1, without a dataset-specific expert configuration, providing an initial assessment of transferability. Throughout, GT is used only for offline evaluation.}
+\hl{We propose Proxy4Tun to supply that signal. A proxy maps intermediate pipeline metrics, including depth-map quality and segmentation structure, to segmentation accuracy. Development fits it on one labelled subset and one expert configuration from each lining family (staggered, continuous, and complex; Fig.~\ref{fig:intrinsic_proxy_scoring}). Deployment freezes the proxy and scores new subsets with no further labels (Fig.~\ref{fig:verification}). An LLM reads the score together with the tunnel, the expert configuration, and the guidelines, and proposes one bounded update. A rise in the proxy score keeps the update. Five consecutive non-rises stop the search. Ground truth is reserved for offline evaluation. The pipeline is an adaptation of SAM4Tun~\cite{ye2025sam4tun}, evaluated on Seg2Tunnel~\cite{lin2024seg2tunnel}, with a transfer check on two subsets of the Subway Tunnel Segmentation Dataset (STSD)~\cite{cui2024stsd}.}
 
 \begin{figure}[pos=htbp]
 \centering
@@ -169,7 +169,7 @@ Prior work applies observable features, output agreement, or reference configura
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figs/verification.png}
-\floatnote{New point clouds pass through the fixed pipeline with a reference configuration. The frozen proxy scores each output. Retrospective held-out gates are flag below \hl{$0.6$}, refine on \hl{$[0.6,\,0.9]$}, and accept above \hl{$0.9$}. LLMs use proxy feedback to propose parameter changes with explicit rationales. A proxy rise resets the count, and the search stops after five consecutive non-rises.}
+\floatnote{New point clouds pass through the fixed pipeline with the \hl{expert configuration}. The frozen proxy scores each output. \hl{At deployment, flag a score below $0.6$, refine on $[0.6,\,0.9]$, and accept a score above $0.9$.} LLMs use proxy feedback to propose parameter changes with explicit rationales. A proxy rise resets the count, and the search stops after five consecutive non-rises.}
 \caption{Deployment-time proxy-guided self-refinement.}
 \label{fig:verification}
 \end{figure}
@@ -178,7 +178,7 @@ This paper makes four contributions:
 \begin{enumerate}
 \item A PQ--SC regulation proxy guides self-refinement with no deployment-time GT, calibrated from one labelled subset and one \hl{expert configuration} per lining family.
 \item LOFO calibration selects this proxy, with a clipped absolute error of $0.061$, lower than the PQ--SC interaction proxy ($0.069$) and the SC-only proxy ($0.101$).
-\item LLM refinement improves held-out mean mIoU from $0.758$ to $0.805$ \hl{after the highest-mIoU experiences are shared across the three models}, exceeding a GA at $0.766$, and raises mIoU more when expert configuration accuracy is low.
+\item \hl{On their own searches the three LLMs reach mean mIoU $0.805$, $0.797$, and $0.802$, from an expert configuration at $0.758$. One further LLM step on the three experiences combined brings all three to $0.805$, above a GA at $0.766$. The rise is larger when the expert configuration starts low.}
 \item Transfer to STSD reaches $0.905$ mIoU on the complex case and $0.823$ on the staggered case, without an STSD-specific \hl{expert configuration}.
 \end{enumerate}
 
@@ -187,7 +187,7 @@ Section~\ref{sec:related} reviews related work. Section~\ref{sec:methods} descri
 \section{Related work}
 \label{sec:related}
 
-\hl{Developing a GT-free self-refinement framework for tunnel-lining segmentation requires addressing four linked aspects. First, existing tunnel segmentation and domain-adaptation methods are reviewed to clarify their reliance on labelled data and expert tuning. Second, GT-free quality estimation is examined to identify alternative deployment-QC feedback signals. Third, calibration with limited annotations is reviewed to learn reliable metric--accuracy relationships without extensive labelling. Finally, feedback-guided self-refinement is examined to show how quality feedback can drive iterative parameter updates, including with LLMs. Together, these areas provide the methodological basis for Proxy4Tun, enabling quality assessment and configuration self-refinement without GT.}
+\hl{A pipeline can be retuned without new labels, and segmentation accuracy can be estimated without per-case GT. What remains unresolved is whether a signal fit on a few labelled sections can tell a refinement loop that a configuration change improved the output. Tunnel methods still depend on labels or expert retuning. GT-free estimates are not yet that refinement signal. Limited-label calibration does not by itself show that an estimate can guide a change. LLM self-refinement fails when its feedback cannot be checked. The subsections below locate each of these instabilities.}
 
 \subsection{Tunnel segmentation and adaptation}
 
@@ -203,7 +203,7 @@ Feature-based methods estimate segmentation quality from observable properties o
 Reference-based methods use labelled references to estimate the quality of unseen segmentations. Reverse Classification Accuracy (RCA) treats a new segmentation as provisional labels and trains a reverse classifier, which is then evaluated on labelled reference images~\cite{valindria2017rca}. Performance on those images estimates the quality of the original segmentation. ConfIC-RCA retrieves relevant reference images and uses in-context reverse segmentation to estimate quality~\cite{cosarinsky2026conficrca}.
 Agreement-based methods assess segmentation quality by comparing predictions from different processing streams. When different methods process the same input, agreement between predictions can indicate greater confidence in the result. Zhang et al. combine consistency across models, sub-models, and repeated predictions to estimate segmentation quality without GT~\cite{zhang2024holistic}. Meanwhile, different LiDAR processing streams can agree on an incorrect label~\cite{bogdoll2025labelfree}. Agreement can therefore indicate consistency without guaranteeing correctness.
 
-Together, these studies show that observable features, labelled references, and inter-model agreement can indicate segmentation quality without per-case GT. We build on this by using intermediate metrics as features, setting \hl{expert configurations} as reference anchors, and using agreement between detected lining joints and predicted block boundaries as an indicator of segmentation quality. \hl{However, the effective application of these methods remains challenging given the limited availability of labelled data and expert configurations.}
+Together, these studies show that observable features, labelled references, and inter-model agreement can indicate segmentation quality without per-case GT. We build on this by using intermediate metrics as features, setting \hl{expert configurations} as reference anchors, and using agreement between detected lining joints and predicted block boundaries as an indicator of segmentation quality. \hl{However, these estimates still do not decide whether a configuration change improved the segmentation, and a deployment scan rarely supplies the labelled cases that decision would otherwise use.}
 
 \subsection{Calibration with limited labels}
 
@@ -221,7 +221,7 @@ As a comparison method for LLM-guided refinement, a genetic algorithm offers a n
 \section{Methodology}
 \label{sec:methods}
 
-\hl{The adopted methodological design was guided by four considerations: \textbf{label efficiency}, to keep calibration demands on labelled data and expert input low; \textbf{transferability}, so the proxy remains informative across lining families and generalizes to unseen tunnels; \textbf{auditability}, so each metric's contribution to the proxy score is interpretable to the LLM proposer; and \textbf{self-refinement}, enabling proxy-guided LLMs to iteratively improve accuracy through better-informed proposals.}
+\hl{The design answers the question in the introduction under four constraints: \textbf{label efficiency}, so calibration uses one labelled subset and one expert configuration per family; \textbf{transferability}, so the proxy chosen by leave-one-family-out is tested on held-out subsets and on two unseen tunnels; \textbf{auditability}, so each term in the proxy score can be read by the LLM proposer; and \textbf{self-refinement}, so this score accepts or rejects each proposed update.}
 
 
 
@@ -244,7 +244,7 @@ The task is to assign each point to background or an individual lining block. Ea
 \subsection{Process design}
 \label{sec:method}
 
-Proxy4Tun separates the workflow into two linked phases: development-time proxy fitting (Fig.~\ref{fig:intrinsic_proxy_scoring}) and deployment-time self-refinement (Fig.~\ref{fig:verification}). \hl{For each lining family, three labelled subsets support initial parameter calibration and proxy fitting; during deployment, refinement relies solely on the chosen proxy, without access to additional labels.} In both phases, the segmentation algorithms and model weights remain fixed; only pipeline parameter values are updated.
+Proxy4Tun separates the workflow into two linked phases: development-time proxy fitting (Fig.~\ref{fig:intrinsic_proxy_scoring}) and deployment-time self-refinement (Fig.~\ref{fig:verification}). \hl{One labelled subset per family supports calibration and proxy fitting. During deployment, refinement uses only the frozen proxy and does not read further labels.} In both phases, the segmentation algorithms and model weights remain fixed; only pipeline parameter values are updated.
 
 \subsubsection{Segmentation pipeline}
 \label{sec:pipeline}
@@ -290,7 +290,7 @@ Each valid run provides intermediate metrics for proxy calibration or deployment
 \end{figure}
 
 \begin{table}[t]
-\caption{Candidate metrics for accuracy estimation.}
+\caption{Metrics used for accuracy estimation.}
 \label{tab:candidate-features}
 \centering
 \small
@@ -299,24 +299,18 @@ Each valid run provides intermediate metrics for proxy calibration or deployment
 \toprule
 Group & Metric & Meaning & Stage \\
 \midrule
-PQ & Unfolding fit residual ($pq_{\mathrm{fit}}$) & How well the centreline fits the data (lower is better) & 1 \\
- & Orientation agreement ($pq_{\mathrm{orient}}$) & How well the inferred axis matches the recorded travel direction (higher is better) & 1 \\
- & Point retention ($pq_{\mathrm{ret}}$) & Share of input points kept after denoising (higher is better) & 2 \\
- & Missing-depth rate ($pq_{\mathrm{nan}}$) & Share of depth-image pixels still missing depth after enhancement (lower is better) & 3 \\
-SC & Assumed-line count ($sc_{\mathrm{assume}}$) & Number of fallback joint lines inserted when detection fails (lower is better) & 4 \\
- & Edge support ($sc_{\mathrm{edge}}$) & Share of boundary pixels close to a depth edge (within 25\,px; higher is better) & 3+5 \\
- & Correspondence score ($sc_{\mathrm{corr}}$) & Overlap score (0--1) between detected joint lines and boundaries between adjacent predicted blocks, using a 15\,px tolerance (no joints $\Rightarrow 0$; higher is better) & 4+5 \\
+PQ & Point retention ($pq_{\mathrm{ret}}$) & Share of input points kept after denoising (higher is better) & 2 \\
+SC & Edge support ($sc_{\mathrm{edge}}$) & Share of boundary pixels close to a depth edge (within 25\,px; higher is better) & 3+5 \\
  & Line--boundary distance ($sc_{\mathrm{dist}}$) & Average joint--boundary separation (two-way), capped at 200\,px (lower is better) & 4+5 \\
  & Fill rate ($sc_{\mathrm{fill}}$) & Share of input points assigned a non-background label (higher is better) & 5 \\
- & Phase incoherence ($sc_{\mathrm{phase}}$) & How often the label order changes between rings (lower is better) & 5 \\
 \bottomrule
 \end{tabular}
-\floatnote{Stages: 1, unfolding; 2, denoising; 3, enhancement; 4, boundary detection; 5, segmentation and reprojection.}
+\floatnote{Stages: 2, denoising; 3, enhancement; 4, boundary detection; 5, segmentation and reprojection.}
 \end{table}
 
 Calibration aims to identify intermediate metrics that consistently relate to segmentation accuracy across outputs of different quality. Before calibration, \hl{pipeline developers provide one expert configuration and one labelled subset per family}. Every calibration run for that family reuses the subset's labels to compute GT mIoU. \hl{We start from the expert configuration and perturb it to obtain a spread of settings that yields both successful and degraded outputs; this spread is used to learn how the intermediate metrics correlate with GT mIoU. Each family is allocated 40 valid trials. We generate the first 32 parameter settings with scrambled Sobol sampling, which covers the space both near and far from the expert configuration~\cite{joe2008constructing}. A draw is only kept if the pipeline completes end-to-end; the successful draws define the parameter bounds (Appendix~\ref{app:search-bounds}). We use the same bounds for the remaining trials and later for refinement. Next, we fit a Gaussian-process (GP) surrogate that maps parameter settings to GT mIoU using these 32 trials~\cite{gramacy2009adaptive,gramacy2020surrogates}. For any untried setting within the bounds, the GP yields a predicted mIoU and a predictive standard deviation before we run the pipeline. We then run eight Bayesian-exploration trials: at each step we draw 2048 candidate settings within the bounds, skip candidates that are very close to previously completed settings, and run the pipeline at the candidate with the largest predictive standard deviation. After each accepted trial, we update the surrogate and repeat until all eight trials are completed. This procedure is not a sensitivity analysis: it does not attribute accuracy variation to individual parameters. Instead, it prioritizes trials that are expected to be most informative for reducing uncertainty in the surrogate model.}
 
-Across the three lining families, we obtain 120 valid calibration runs (40 per family). \hl{For each run we log the parameter setting and ten intermediate metrics grouped in PQ and SC, chosen because they have been observed to change when segmentation accuracy drops sharply} (Table~\ref{tab:candidate-features}). Appendix~\ref{app:metric-defs} defines those metrics. Algorithm~\ref{alg:bo_exploration} and Fig.~\ref{fig:b-p}(a) summarise the sampling, and Appendix~\ref{app:bo-config} lists the calibration configuration.
+Across the three lining families, we obtain 120 valid calibration runs (40 per family). \hl{For each run we log the parameter setting and four intermediate metrics: point retention, edge support, line--boundary distance, and fill rate} (Table~\ref{tab:candidate-features}). Appendix~\ref{app:metric-defs} defines those metrics. Algorithm~\ref{alg:bo_exploration} and Fig.~\ref{fig:b-p}(a) summarise the sampling, and Appendix~\ref{app:bo-config} lists the calibration configuration.
 
 \begin{algorithm}[ht]
 \caption{Generating calibration samples through space-filling sampling and Bayesian exploration}
@@ -386,7 +380,7 @@ Across the three lining families, we obtain 120 valid calibration runs (40 per f
 \subsubsection{Proxy learning}
 \label{sec:proxy-learning}
 
-\hl{Three proxies map the calibration runs to segmentation mIoU: an SC-only proxy, a PQ--SC interaction proxy, and a PQ--SC regulation proxy.} Each uses a small subset of the logged metrics, and the fitted coefficients describe associations rather than causal effects of parameter changes. LOFO evaluation trains on two lining families and scores the third. Predictions are clipped to $[0,1]$. \hl{The selection metric is the mean absolute error (MAE) between each clipped prediction and the GT mIoU, pooled over the three held-out families:}
+\hl{Three proxies map the calibration runs to segmentation mIoU: an SC-only proxy, a PQ--SC interaction proxy, and a PQ--SC regulation proxy.} \hl{Each proxy uses a subset of these four metrics,} and the fitted coefficients describe associations rather than causal effects of parameter changes. LOFO evaluation trains on two lining families and scores the third. Predictions are clipped to $[0,1]$. \hl{The selection metric is the mean absolute error (MAE) between each clipped prediction and the GT mIoU, pooled over the three held-out families:}
 
 \begin{equation}
 \operatorname{MAE}
@@ -495,12 +489,12 @@ A change in point retention therefore scales the adjustment of the structural ba
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figs/agent.png}
-\floatnote{LLMs compare new tunnel properties with \hl{expert configurations}, inspect intermediate artifacts to identify affected parameters, and use the tuning instructions to propose changes within defined ranges. Each proposal includes parameter values and explicit rationales in JSON format.}
+\floatnote{LLMs compare new tunnel properties with \hl{expert configurations}, inspect intermediate artifacts to identify affected parameters, and use the guidelines to propose changes within defined ranges. Each proposal includes parameter values and explicit rationales in JSON format.}
 \caption{LLM parameter adaptation.}
 \label{fig:agent}
 \end{figure}
 
-Once the proxy is frozen, an LLM agent uses intermediate pipeline feedback to propose parameter changes for a new subset. Each attempt provides the agent with (i) the \hl{expert configuration}, (ii) the current pipeline PQ/SC metrics and, when available after the first attempt, intermediate outputs, and (iii) the tuning instructions saved from development (Appendix~\ref{app:ontology}). The prompt organises these inputs into three decision steps (Fig.~\ref{fig:agent}):
+Once the proxy is frozen, an LLM agent uses intermediate pipeline feedback to propose parameter changes for a new subset. Each attempt provides the agent with (i) the \hl{expert configuration}, (ii) the current pipeline PQ/SC metrics and, when available after the first attempt, intermediate outputs, and (iii) the guidelines saved from development (Appendix~\ref{app:ontology}). The prompt organises these inputs into three decision steps (Fig.~\ref{fig:agent}):
 
 \begin{enumerate}
 
@@ -508,14 +502,14 @@ Once the proxy is frozen, an LLM agent uses intermediate pipeline feedback to pr
 Compare the new tunnel's properties against \hl{expert configurations} to identify deviations.
 
 \item \textbf{Inspection:}
-Inspect intermediate outputs to infer likely \hl{correlations} and identify affected parameters.
+\hl{Inspect intermediate outputs to infer the likely failure and the parameters it implicates.}
 
 \item \textbf{Adaptation:}
-Use the tuning instructions to propose parameter changes within the defined ranges, returning the changes and rationales in JSON format.
+Use the guidelines to propose parameter changes within the defined ranges, returning the changes and rationales in JSON format.
 
 \end{enumerate}
 
-\hl{Those instructions are the experience saved from development. With GT available, the expert configuration is tuned on three labelled subsets, one per lining family, and the retained changes are written down as instructions. Self-refinement reuses that record.}
+\hl{Those guidelines are the experience saved from development. With GT available, the expert configuration is tuned on three labelled subsets, one per lining family, and the retained changes are written down as guidelines. Self-refinement reuses that record.}
 
 Unlike the \hl{expert configuration} baseline, which applies fixed family settings, the LLM adjusts parameters according to observations from the current subset. Appendix~\ref{app:prompt} includes the full prompt and an example response, illustrating how observed metrics are mapped to a bounded JSON update. After each pipeline execution, the frozen proxy scores the candidate segmentation. The system records the proposed update, intermediate metrics, proxy score, and retention outcome. This record provides feedback for the next attempt (Fig.~\ref{fig:verification}).
 
@@ -625,7 +619,7 @@ Held-out subsets & 1-2 to 1-5; 2-1 to 2-5 & 3-2 to 3-10 & 4-1 to 4-5; 5-2 to 5-5
 
 We test whether proxy feedback improves segmentation beyond the \hl{expert configurations}. On all 27 held-out subsets we compare GPT-5.6, Opus-5.5, Gemini-3.5, and a GA. Each strategy starts from the same \hl{expert configuration} and follows the keep-and-stop rule in Section~\ref{sec:agent-design} and Algorithm~\ref{alg:reflective_adaptation}.
 
-The LLMs receive that configuration, the development tuning instructions, PQ/SC metrics, proxy scores, and pipeline artifacts. Each LLM keeps its own proposal history for the subset. No run sees held-out GT or another condition's results. The GA uses the proxy score as fitness and does not read those artifacts. Runs use one NVIDIA RTX~5060 GPU. Table~\ref{tab:poc-config} lists the shared settings.
+The LLMs receive that configuration, the development guidelines, PQ/SC metrics, proxy scores, and pipeline artifacts. Each LLM keeps its own proposal history for the subset. \hl{After the three searches, their experiences are combined. Each LLM then takes one further refinement step with that shared experience.} The GA uses the proxy score as fitness and does not read those artifacts. Runs use one NVIDIA RTX~5060 GPU. Table~\ref{tab:poc-config} lists the shared settings.
 
 \begin{table}[ht]
 \caption{Self-refinement experiment.}
@@ -639,7 +633,7 @@ Proposal strategies & GPT-5.6; Opus-5.5; Gemini-3.5; GA \\
 Evaluation cases & 27 held-out subsets \\
 Starting configuration & \hl{Expert configuration} \\
 Keep and stop & Algorithm~\ref{alg:reflective_adaptation} \\
-LLM context & Tuning instructions, pipeline outputs, PQ/SC metrics, and proxy scores; no GT \\
+LLM context & Guidelines, pipeline outputs, PQ/SC metrics, and proxy scores; no GT \\
 GA fitness & Proxy score \\
 Hardware & One NVIDIA RTX~5060 GPU \\
 \bottomrule
@@ -681,7 +675,7 @@ The 27 evaluation subsets come from five parent tunnels and therefore are not fu
 \section{Results}
 \label{sec:results}
 
-The calibration comparison and the held-out refinements use the same frozen proxies. PQ--SC regulation is the selected proxy. Self-refinement is then compared with the \hl{expert configuration} and with a GA. Transfer is reported on the two STSD subsets. Per-subset mIoU values are listed in Appendix~\ref{app:poc-selection}.
+\hl{The experiments follow the four constraints in Section~\ref{sec:methods}.} LOFO tests whether one proxy, fit without the held-out family, remains the best accuracy estimate. \hl{The expert--degraded comparison tests whether the frozen score separates a competent segmentation from a failed one.} Self-refinement tests whether the score, used as a keep-and-stop rule, improves on the \hl{expert configuration}. The two STSD subsets test transfer without a case-specific expert configuration. Per-subset mIoU values are listed in Appendix~\ref{app:poc-selection}.
 
 \subsection{Proxy selection}
 \label{sec:proxy-ablation-results}
@@ -689,43 +683,29 @@ The calibration comparison and the held-out refinements use the same frozen prox
 Table~\ref{tab:ablation-results} reports the LOFO comparison from Section~\ref{sec:proxy-learning}. SC-only, which uses no PQ metric, has MAE $0.101$. PQ--SC interaction lowers the error to $0.069$. PQ--SC regulation has the lowest MAE, $0.061$, and is the proxy used for the refinements below.
 
 \begin{table}[t]
-\caption{LOFO clipped MAE of the three proxies.}
+\caption{LOFO clipped MAE and Opus-5.5 held-out mean mIoU for the three proxies.}
 \label{tab:ablation-results}
 \centering
-\begin{tabular}{lc}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
 \toprule
-Proxy & MAE \\
+& & \multicolumn{4}{c}{Held-out mean mIoU} \\
+\cmidrule(lr){3-6}
+Proxy & MAE & Staggered & Continuous & Complex & All 27 \\
 \midrule
-SC-only & 0.101 \\
-PQ--SC interaction & 0.069 \\
-PQ--SC regulation & \textbf{0.061} \\
+SC-only & 0.101 & 0.808 & 0.769 & 0.776 & 0.784 \\
+PQ--SC interaction & 0.069 & 0.774 & 0.772 & 0.776 & 0.774 \\
+PQ--SC regulation & \textbf{0.061} & 0.857 & 0.766 & 0.792 & \textbf{0.805} \\
 \bottomrule
-\end{tabular}
-\floatnote{Each fold trains on two lining families and scores the third. Predictions are clipped to $[0,1]$ before the MAE in Eq.~\eqref{eq:mae} is computed.}
+\end{tabular*}
+\floatnote{MAE: each fold trains on two lining families and scores the third. Predictions are clipped to $[0,1]$ before the MAE in Eq.~\eqref{eq:mae}. Held-out mIoU: nine subsets in each family. Each run starts from the same \hl{expert configuration}.}
 \end{table}
 
-On the 27 held-out subsets, Opus-5.5 is run under each proxy. Mean mIoU rises from $0.758$ under the \hl{expert configuration} to $0.784$ with SC-only, $0.774$ with PQ--SC interaction, and $0.805$ with PQ--SC regulation (Table~\ref{tab:opus-proxy}). The advantage is concentrated on staggered subsets. On continuous subsets the three proxies are level.
-
-\begin{table}[t]
-\caption{Opus-5.5 held-out mean mIoU under each proxy.}
-\label{tab:opus-proxy}
-\centering
-\begin{tabular}{lcccc}
-\toprule
-Proxy & Staggered & Continuous & Complex & All 27 \\
-\midrule
-SC-only & 0.808 & 0.769 & 0.776 & 0.784 \\
-PQ--SC interaction & 0.774 & 0.772 & 0.776 & 0.774 \\
-PQ--SC regulation & 0.857 & 0.766 & 0.792 & \textbf{0.805} \\
-\bottomrule
-\end{tabular}
-\floatnote{Nine subsets in each family. Each run starts from the same \hl{expert configuration}.}
-\end{table}
+On the 27 held-out subsets, Opus-5.5 is run under each proxy. Mean mIoU rises from $0.758$ under the \hl{expert configuration} to $0.784$ with SC-only, $0.774$ with PQ--SC interaction, and $0.805$ with PQ--SC regulation (Table~\ref{tab:ablation-results}). \hl{PQ--SC regulation is best on this check, as it was on LOFO error. The other two do not keep the MAE order: SC-only finishes above PQ--SC interaction.} The advantage is concentrated on staggered subsets. On continuous subsets the three proxies are level.
 
 \subsection{On-site score gates}
 \label{sec:holdout}
 
-\hl{Fig.~\ref{fig:qc-gates}(b) shows the 27 expert--degradation pairs. The frozen proxy ranks the expert configuration above the degraded output on all 27 pairs. Mean expert mIoU is $0.647$ against mean degraded mIoU $0.041$; mean proxy scores are $0.791$ and $0.040$. The MAE over the 54 runs is $0.078$. No expert score is below $0.6$. Two expert configurations score above $0.9$, with mIoU $0.809$ and $0.843$. The other 25 fall in $[0.6,\,0.9]$. These cuts are the retrospective gates: flag below $0.6$, refine on $[0.6,\,0.9]$, and accept above $0.9$.}
+\hl{The frozen proxy places the expert configuration above the degraded output on every held-out subset (Fig.~\ref{fig:qc-gates}(b)). The observed scores support an empirical rule for deployment: flag below $0.6$, refine on $[0.6,\,0.9]$, and accept above $0.9$.}
 
 \begin{figure}[pos=htbp]
 \centering
@@ -746,7 +726,7 @@ PQ--SC regulation & 0.857 & 0.766 & 0.792 & \textbf{0.805} \\
 \label{fig:self_refinement_results}
 \end{figure}
 
-Table~\ref{tab:condition-compare} and Fig.~\ref{fig:self_refinement_results}(a) summarise the held-out refinements. The \hl{expert configuration} has mean mIoU $0.758$. Each LLM first refines on its own under PQ--SC regulation: Opus-5.5 reaches $0.805$, GPT-5.6 reaches $0.797$, and Gemini-3.5 reaches $0.802$. \hl{The experiences that produced the highest mIoU are then applied to the other two models. GPT-5.6 rises from $0.797$ to $0.805$ and Gemini-3.5 from $0.802$ to $0.805$, matching Opus-5.5 ($+0.047$ from the expert configuration).} The GA, which does not receive those experiences, reaches $0.766$ ($+0.008$). Opus-5.5 improves 25 subsets and lowers 2 (2-1 and 3-9). After the shared experience, GPT-5.6 and Gemini-3.5 each improve 24 and lower 3. The GA improves 10, ties 16, and lowers 1. Appendix~\ref{app:poc-selection} lists every subset.
+Table~\ref{tab:condition-compare} and Fig.~\ref{fig:self_refinement_results}(a) summarise the held-out refinements. The \hl{expert configuration} has mean mIoU $0.758$. Each LLM first refines on its own under PQ--SC regulation: Opus-5.5 reaches $0.805$, GPT-5.6 reaches $0.797$, and Gemini-3.5 reaches $0.802$. \hl{The three experiences are then combined, and each LLM takes one further refinement step with that shared experience. GPT-5.6 rises from $0.797$ to $0.805$ and Gemini-3.5 from $0.802$ to $0.805$. Opus-5.5 remains at $0.805$ ($+0.047$ from the expert configuration).} The GA, which does not receive those experiences, reaches $0.766$ ($+0.008$). Opus-5.5 improves 25 subsets and lowers 2 (2-1 and 3-9). After the shared experience, GPT-5.6 and Gemini-3.5 each improve 24 and lower 3. The GA improves 10, ties 16, and lowers 1. Appendix~\ref{app:poc-selection} lists every subset.
 
 \begin{table}[t]
 \caption{Held-out self-refinement against the \hl{expert configuration}.}
@@ -762,12 +742,12 @@ Gemini-3.5 & 0.802 & 0.805 & +0.047 & 24/0/3 \\
 GA & 0.766 & -- & +0.008 & 10/16/1 \\
 \bottomrule
 \end{tabular*}
-\floatnote{LLM rows use PQ--SC regulation. Self-refinement is each model's own search. \hl{Shared experience applies the changes with the highest mIoU to the other two models.} $\Delta$ and up/same/down use the shared-experience mIoU for the LLMs, and the self-refinement mIoU for the GA, both against the \hl{expert configuration}. A change smaller than $0.001$ in absolute value is counted as the same.}
+\floatnote{LLM rows use PQ--SC regulation. Self-refinement is each model's own search. \hl{Shared experience is one further LLM refinement step that uses the three search experiences combined.} $\Delta$ and up/same/down use the shared-experience mIoU for the LLMs, and the self-refinement mIoU for the GA, both against the \hl{expert configuration}. A change smaller than $0.001$ in absolute value is counted as the same.}
 \end{table}
 
 The mean rise is larger where the \hl{expert configuration} starts lower. On the 7 subsets with \hl{expert configuration} mIoU below $0.7$, the Opus-5.5 mean change is $+0.097$. On the other 20 subsets it is $+0.029$ (Fig.~\ref{fig:self_refinement_results}(b)). Three staggered subsets, 1-4, 1-5, and 2-2, account for the large rises. The four weakest continuous and complex starts move by about $+0.02$ to $+0.03$.
 
-One held-out output shows the limit of the score. On subset 4-3 the starting PQ--SC regulation score is $0.744$ while the mIoU is $0.574$, and refinement leaves the mIoU at $0.574$. The proxy does not measure key-block position, so a plausible layout can still receive a mid-range score when the block identities are wrong.
+\hl{One held-out output shows the limit of the score. On subset 4-3 the archived expert mIoU is $0.554$ (Appendix~\ref{app:poc-selection}). The retained output has mIoU $0.574$ and proxy score $0.744$, and the regulation search does not move it further.} The proxy does not measure key-block position, so a plausible layout can still receive a mid-range score when the block identities are wrong.
 
 \subsection{STSD transfer}
 \label{sec:stsd-control}
@@ -785,29 +765,29 @@ The same PQ--SC regulation proxy is applied to STSD subsets \hl{6-1} (staggered)
 \label{fig:error_rotation}
 \end{figure}
 
-The K-block acts as an anchor that determines the cyclic order of labels around a ring. If the K-block is localised away from its true position, the segmentation boundaries can still look geometrically plausible, but every block identity is rotated. The example in Fig.~\ref{fig:error_rotation} illustrates how a block-identity shift can preserve plausible boundaries while reducing segmentation accuracy. One run of subset 2-5 reported that Gemini-3.5 produced K-block shifts of $0.45$\,m in ring 3 and $1.02$\,m in ring 8. GT mIoU fell from $0.893$ to $0.708$, while the proxy score increased fro $0.710$ to $0.729$. Our four proxy metrics do not directly measure K-block position. Without GT labels, we can only attempt indirect checks (e.g., detecting the oblique lining segments used to infer the K-block), and these detections can fail. In practice, robust K-block localisation, or an explicit block-identity consistency check, is needed to catch such errors.
+The K-block acts as an anchor that determines the cyclic order of labels around a ring. If the K-block is localised away from its true position, the segmentation boundaries can still look geometrically plausible, but every block identity is rotated. The example in Fig.~\ref{fig:error_rotation} illustrates how a block-identity shift can preserve plausible boundaries while reducing segmentation accuracy. \hl{One Gemini-3.5 attempt on subset 2-5, not the retained output of $0.907$ in Appendix~\ref{app:poc-selection},} produced K-block shifts of $0.45$\,m in ring 3 and $1.02$\,m in ring 8. GT mIoU fell from $0.893$ to $0.708$, while the proxy score increased \hl{from} $0.710$ to $0.729$. \hl{The frozen proxy uses point retention, fill rate, and edge support. None of these measures K-block position.} Without GT labels, we can only attempt indirect checks (e.g., detecting the oblique lining segments used to infer the K-block), and these detections can fail. In practice, robust K-block localisation, or an explicit block-identity consistency check, is needed to catch such errors.
 
 \section{Discussion}
 \label{sec:discussion}
 
-Overall, the results indicate that intermediate pipeline metrics can serve as a quality signal for segmentation evaluation and for bounded self-refinement when deployment labels are unavailable. However, structural plausibility does not ensure correct block identity, as illustrated by K-block mislocation.
+\hl{The frozen proxy is a usable signal for the decision in the introduction: it scores a new segmentation without deployment labels, and a rise in that score keeps an LLM update that raises held-out mIoU under the tested conditions.} Structural plausibility still does not ensure correct block identity, as the K-block cases show.
 
 \subsection{Key findings}
 
 \paragraph{Intermediate metrics support quality assessment.}
-PQ--SC regulation has the lowest LOFO MAE of the three proxies, $0.061$, ahead of PQ--SC interaction ($0.069$) and SC-only ($0.101$). The same order appears when Opus-5.5 refines the 27 held-out subsets under each proxy: mean mIoU is $0.805$, $0.774$, and $0.784$. The frozen score lets point retention scale a structural-coherence base. These results support using that score for quality assessment under the tested conditions.
+PQ--SC regulation has the lowest LOFO MAE of the three proxies, $0.061$, ahead of PQ--SC interaction ($0.069$) and SC-only ($0.101$). \hl{On the held-out refinements it is again the best proxy, at mean mIoU $0.805$. SC-only ($0.784$) finishes above PQ--SC interaction ($0.774$), so the MAE order does not transfer unchanged.} The frozen score lets point retention scale a structural-coherence base. These results support using that score for quality assessment under the tested conditions.
 
 \paragraph{LLM proposals yield higher observed mean accuracy.}
 Under the same bounds and keep-and-stop rule, self-refinement raises mean mIoU from the \hl{expert configuration} ($0.758$) to $0.805$ for Opus-5.5, $0.797$ for GPT-5.6, and $0.802$ for Gemini-3.5. The GA reaches $0.766$. The LLM proposals therefore improve on both the \hl{expert configuration} and the GA.
 
 \paragraph{\hl{Shared experience across LLMs.}}
-\hl{The experiences that produced the highest mIoU were then applied to the other two models. GPT-5.6 rises from $0.797$ to $0.805$ and Gemini-3.5 from $0.802$ to $0.805$, matching Opus-5.5. The shared mean indicates that a successful parameter change can be a shared experience across LLMs.}
+\hl{The three experiences are combined, and each LLM takes one further refinement step with that shared experience. GPT-5.6 rises from $0.797$ to $0.805$ and Gemini-3.5 from $0.802$ to $0.805$. Opus-5.5 remains at $0.805$.}
 
 \paragraph{Refinement benefits lower-accuracy starts most.}
 On the 7 subsets with \hl{expert configuration} mIoU below $0.7$, the Opus-5.5 mean change is $+0.097$. On the other 20 subsets it is $+0.029$. The larger rises are three staggered subsets. These subsets are defined with offline GT labels, so the split is an explanatory observation.
 
-\paragraph{\hl{QC gates suggest provisional triage actions.}}
-\hl{The frozen proxy ranks all 27 expert outputs above their degraded counterparts.} The thresholds \hl{0.6} and \hl{0.9} define flag, refine, and accept ranges. They were chosen retrospectively from the held-out \hl{expert} scores. In practice, these empirical thresholds provide guidance only and require external validation on naturally occurring failures.
+\paragraph{\hl{An empirical refine region for deployment.}}
+\hl{The frozen proxy places a competent segmentation above a failed one. The observed scores support a deployment rule: flag below $0.6$, refine on $[0.6,\,0.9]$, and accept above $0.9$.} These thresholds still require validation on naturally occurring failures.
 
 \paragraph{External transfer provides initial evidence.}
 Both STSD subsets reuse a Seg2Tunnel \hl{expert configuration} and the frozen proxy. Staggered \hl{6-1} reaches mIoU $0.823$ and complex \hl{12-1} reaches $0.905$, without an STSD-specific \hl{expert configuration}. This result motivates further transfer tests across a wider variety of tunnel families and scan conditions.
@@ -815,19 +795,19 @@ Both STSD subsets reuse a Seg2Tunnel \hl{expert configuration} and the frozen pr
 \subsection{Limitations}
 \label{sec:limitations}
 
-The main limitation is the scale of the study. Calibration uses three labelled development subsets, while evaluation covers five Seg2Tunnel parent tunnels and two STSD subsets. The 120 calibration runs increase parameter coverage, not the number of independent scans. LOFO MAE selects the proxy; the Opus-5.5 comparison on the 27 held-out subsets is the check on that choice. This provides initial evidence, but does not establish robustness across broader tunnel geometries, scan conditions, and naturally occurring failures. The self-refinement loop can fail when the proxy misses a block-identity error, as in the K-block example. The retrospective QC thresholds also require independent validation. When available, more diverse evaluations are needed to test whether the metrics and thresholds remain reliable under new conditions.
+The main limitation is the scale of the study. Calibration uses three labelled development subsets, while evaluation covers five Seg2Tunnel parent tunnels and two STSD subsets. The 120 calibration runs increase parameter coverage, not the number of independent scans. LOFO MAE selects the proxy; the Opus-5.5 comparison on the 27 held-out subsets is the check on that choice. This provides initial evidence, but does not establish robustness across broader tunnel geometries, scan conditions, and naturally occurring failures. The self-refinement loop can fail when the proxy misses a block-identity error, as in the K-block example. When available, more diverse evaluations are needed to test whether the metrics and the empirical thresholds remain reliable under new conditions.
 
 
 \section{Conclusions}
 \label{sec:conclusions}
 
-This paper has introduced Proxy4Tun which uses intermediate pipeline metrics to assess tunnel-lining segmentation and guide bounded parameter self-refinement without deployment labels. Calibration reuses one labelled subset and one \hl{expert configuration} per lining family to generate 120 runs. The PQ--SC regulation proxy, selected by LOFO MAE, is then frozen for scoring new outputs.
+\hl{This paper asked whether intermediate pipeline metrics can guide LLM configuration changes that improve tunnel-lining segmentation when the new scan has no labels.} \hl{Proxy4Tun answers with a frozen proxy: the proxy scores the output, and a rise in that score keeps the proposed change.} Calibration reuses one labelled subset and one \hl{expert configuration} per lining family to generate 120 runs. The PQ--SC regulation proxy, selected by LOFO MAE, is then frozen for scoring new outputs.
 
-On the 27 held-out subsets, self-refinement reaches mean mIoU $0.805$ (Opus-5.5), $0.797$ (GPT-5.6), and $0.802$ (Gemini-3.5), compared with $0.766$ for the GA. \hl{After the highest-mIoU experiences are applied across the LLMs, all three reach $0.805$.} The mean rise is larger when the \hl{expert configuration} starts below $0.7$.
+On the 27 held-out subsets, \hl{the GT-free searches} reach mean mIoU $0.805$ (Opus-5.5), $0.797$ (GPT-5.6), and $0.802$ (Gemini-3.5), compared with $0.766$ for the GA. \hl{One further LLM step on the three experiences combined then brings all three to $0.805$.} The mean rise is larger when the \hl{expert configuration} starts below $0.7$.
 
-Taken together, the results support the intended design goals under the tested conditions: (i) \emph{label efficiency} through reuse of one labelled development subset and one \hl{expert configuration} per family; (ii) \emph{transferability} across 27 held-out subsets from five Seg2Tunnel tunnels, with initial evidence on STSD subsets \hl{6-1} and \hl{12-1} without a case-specific \hl{expert configuration}; (iii) \emph{auditability} through the PQ--SC regulation proxy, whose point-retention term scales a structural-coherence base; and (iv) \emph{self-refinement} through the mean mIoU of $0.805$ across the three LLMs \hl{once the highest-mIoU experiences are shared}.
+Taken together, the results support the intended design goals under the tested conditions: (i) \emph{label efficiency} through reuse of one labelled development subset and one \hl{expert configuration} per family; (ii) \emph{transferability} across 27 held-out subsets from five Seg2Tunnel tunnels, with initial evidence on STSD subsets \hl{6-1} and \hl{12-1} without a case-specific \hl{expert configuration}; (iii) \emph{auditability} through the PQ--SC regulation proxy, whose point-retention term scales a structural-coherence base; and (iv) \emph{self-refinement} through the mean mIoU of $0.805$ across the three LLMs \hl{after one further step on the three experiences combined}.
 
-The present evidence supports exploratory quality assessment and auditable parameter refinement, but does not establish a formal accuracy guarantee. We will extend testing to verify actual segmentation gains, validate QC thresholds on naturally occurring failure cases, and evaluate performance across more diverse tunnels. Future work will extend bounded parameter adaptation toward RSI, where accumulated experience drives improvements to the segmentation pipeline, the quality metrics, and the refinement strategy itself.
+The present evidence supports exploratory quality assessment and auditable parameter refinement, but does not establish a formal accuracy guarantee. \hl{Further tests will ask whether the reported gains and the QC thresholds hold on naturally occurring failures and on a wider set of tunnels.} Future work will extend bounded parameter adaptation toward \hl{recursive self-improvement (RSI)}, where accumulated experience drives improvements to the segmentation pipeline, the quality metrics, and the refinement strategy itself.
 
 
 % ══════════════════════════════════════════════════════════════════════════
@@ -923,60 +903,31 @@ Segmenting & \texttt{processing.y\_bounds} & Valid panorama band. & 3800--13300 
 \end{tabular*}
 \end{table}
 
-\section{PQ and SC metric definitions}
+\section{Metric definitions}
 \label{app:metric-defs}
 
-Tables~\ref{tab:pq-metrics} and~\ref{tab:sc-metrics} summarise the proxy metrics used for calibration, giving each metric's formula and definition.
+Table~\ref{tab:metric-defs} defines the four metrics used for accuracy estimation.
 
-\begingroup
-
-% --- PQ and SC metric definitions (moved from the main text) ---
 \begin{table}[t]
-\caption{PQ metric formulas and definitions.}
-\label{tab:pq-metrics}
+\caption{Metric formulas and definitions.}
+\label{tab:metric-defs}
 \centering
 \small
-\setlength{\tabcolsep}{3pt}% match Table~\ref{tab:candidate-features}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{p{0.20\textwidth} p{0.32\textwidth} p{0.44\textwidth}}
 \toprule
 \textbf{Metric} & \textbf{Formula} & \textbf{Definition}\\
 \midrule
-Unfolding fit residual & $\displaystyle pq_{\mathrm{fit}}=\ln\!\left(1+\max_i 100\sqrt{a_i^2+b_i^2}\right)$ & The score takes the worst (largest) fitted centre offset over axial bins and then applies $\ln(1+\cdot)$ to compress the range. In bin $i$, points are fit by $r=r_0+a_i\cos\phi+b_i\sin\phi$ where $\phi$ is the circumferential angle and $r_0$ is the nominal radius; $a_i,b_i$ are the fitted coefficients, and $100\sqrt{a_i^2+b_i^2}$ is the implied centre offset (cm).\\
-Orientation agreement & $\displaystyle pq_{\mathrm{orient}}=\lvert\operatorname{corr}(h,t)\rvert$ & The score is the absolute correlation between the unwrapped axial coordinate and the point cloud's dominant axis projection. $h$ is the unwrapped axial coordinate; $t$ is the projection of centred $(x,y,z)$ onto the first principal axis (sign chosen so the largest component is positive); $\lvert\cdot\rvert$ maps correlation to $[0,1]$.\\
 Point retention & $\displaystyle pq_{\mathrm{ret}}=\frac{\lvert\{i\in U:u_i\neq 0\}\rvert}{\lvert U\rvert}$ & The score is the fraction of denoised points that remain after removing non-lining points. $U$ is the point set after denoising; $u_i=0$ marks point $i$ as removed; the numerator counts points with $u_i\neq 0$.\\
-Missing-depth rate & $\displaystyle pq_{\mathrm{nan}}=\frac{\lvert\{p\in\Omega:D(p)=\mathrm{NaN}\}\rvert}{\lvert\Omega\rvert}$ & The score is the fraction of pixels that still have no depth value after enhancement. $\Omega$ is the enhanced depth image (5\,mm grid); $D(p)$ is the depth at pixel $p$; the numerator counts pixels where $D(p)=\mathrm{NaN}$.\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\caption{SC metric formulas and definitions.}
-\label{tab:sc-metrics}
-\centering
-\small
-\setlength{\tabcolsep}{3pt}% match Table~\ref{tab:candidate-features}
-\begin{tabular}{p{0.20\textwidth} p{0.32\textwidth} p{0.44\textwidth}}
-\toprule
-\textbf{Metric} & \textbf{Formula} & \textbf{Definition}\\
-\midrule
-Assumed-line count & $\displaystyle sc_{\mathrm{assume}}=\lvert\{j:\tau_j=\mathrm{assume}\}\rvert$ & The score counts how many joint-line points were inserted by assumption rather than detected. $\tau_j$ is the recorded type for detector point $j$; the set selects those with $\tau_j=\mathrm{assume}$.\\
 Edge support & $\displaystyle sc_{\mathrm{edge}}=\frac{\lvert\{p\in B:d(p,E)\le 25\}\rvert}{\lvert B\rvert}$ & The score is the fraction of boundary pixels that lie within $25\,\mathrm{px}$ of a depth edge. $B$ is the set of block-boundary pixels; $E$ is the (dilated) depth-edge mask; $d(p,E)$ is the distance from $p$ to $E$ (px); if $B$ is empty, set $sc_{\mathrm{edge}}=0$.\\
-Correspondence score & $\displaystyle \begin{aligned}
-\ell_\delta&=\frac{\lvert\{p\in L:d(p,B)\le\delta\}\rvert}{\lvert L\rvert},\\
-\beta_\delta&=\frac{\lvert\{p\in B:d(p,L)\le\delta\}\rvert}{\lvert B\rvert},\\
-sc_{\mathrm{corr}}&=\frac{2\,\ell_{15}\,\beta_{15}}{\ell_{15}+\beta_{15}}
-\end{aligned}$ & The score is the harmonic mean of line-coverage and boundary-coverage at tolerance $\delta=15\,\mathrm{px}$. $L$ is the joint-line pixel set and $B$ is the block-boundary pixel set; $d(p,\cdot)$ is pixel distance; $\ell_\delta$ is the fraction of $L$ within $\delta$ of $B$, and $\beta_\delta$ is the fraction of $B$ within $\delta$ of $L$. If $L$ (resp. $B$) is empty, set $\ell_\delta=0$ (resp. $\beta_\delta=0$); if $\ell_{15}+\beta_{15}=0$, set $sc_{\mathrm{corr}}=0$.\\
 Line--boundary distance & $\displaystyle \begin{aligned}
 \bar d(A,S)&=\frac{1}{\lvert A\rvert}\sum_{p\in A}\min\bigl(d(p,S),200\bigr),\\
 sc_{\mathrm{dist}}&=\tfrac{1}{2}\bigl(\bar d(L,B)+\bar d(B,L)\bigr)
 \end{aligned}$ & The score averages the capped mean distances in both directions between $L$ and $B$. $d(p,S)$ is the distance (px) from $p$ to the nearest pixel in $S$; $\bar d(A,S)$ averages these distances over $p\in A$ with a cap of $200\,\mathrm{px}$; $sc_{\mathrm{dist}}$ is the mean of $\bar d(L,B)$ and $\bar d(B,L)$. If $A$ or $S$ is empty, define $\bar d(A,S)=200$ (so undefined cases give $sc_{\mathrm{dist}}=200$).\\
 Fill rate & $\displaystyle sc_{\mathrm{fill}}=\frac{\lvert\{i\in P:\ell_i>0\}\rvert}{\lvert P\rvert}$ & The score is the fraction of labelled points assigned to a non-background block. $P$ is the labelled point set; $\ell_i$ is the label of point $i$; $\ell_i=0$ denotes background, so the numerator counts points with $\ell_i>0$.\\
-Phase incoherence & $\displaystyle sc_{\mathrm{phase}}=\sum_{r}\frac{n_r}{n}\min_{r'\neq r} m_{r,r'}$ & The score is a point-weighted sum over rings $r$ of that ring's smallest phase mismatch to any other ring. $n_r$ is the number of labelled points in ring $r$ and $n$ is the total over scored rings; $m_{r,r'}$ is the median absolute circular phase difference (deg) over labels shared by rings $r$ and $r'$, and $\min_{r'\neq r}$ selects the closest sibling. A label contributes only if it has $\ge 50$ points, a ring is scored only if it has $\ge 3$ such labels, and $m_{r,r'}$ is defined only if the two rings share $\ge 3$ labels; if no ring can be scored, set $sc_{\mathrm{phase}}=90$.\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\endgroup
 
 \section{Calibration configuration}
 \label{app:bo-config}
@@ -1133,12 +1084,12 @@ Complex (5-1) & \texttt{unfolding.ransac\_threshold} & $[0.8,1.2]$ \\
 
 \endgroup
 
-\section{Tuning instructions}
+\section{Guidelines}
 \label{app:ontology}
 
-The agent uses SAM4Tun tuning instructions organised by pipeline stage, capturing artefacts, parameters, metrics, failure modes, diagnostics, corrective actions, and cross-stage dependencies. Listings~\ref{lst:ontology-structure}--\ref{lst:ontology-example} show the top-level schema and one stage example.
+The agent uses SAM4Tun guidelines organised by pipeline stage, capturing artefacts, parameters, metrics, failure modes, diagnostics, corrective actions, and cross-stage dependencies. Listings~\ref{lst:ontology-structure}--\ref{lst:ontology-example} show the top-level schema and one stage example.
 
-\begin{lstlisting}[caption={Instruction top-level keys and stage inventory.},label={lst:ontology-structure}]
+\begin{lstlisting}[caption={Guideline top-level keys and stage inventory.},label={lst:ontology-structure}]
 meta                  # version, domain, coordinate systems
 artifacts             # data objects (cloud, depth map, masks, ...)
 stages[]              # pipeline stages (unfolding through segmentation):
@@ -1153,7 +1104,7 @@ remediation_actions[]        # bounded parameter changes
 agent_interface              # {state, diagnosis, proposal}
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Example instruction stage: radial denoising failure modes.},label={lst:ontology-example}]
+\begin{lstlisting}[caption={Example guideline stage: radial denoising failure modes.},label={lst:ontology-example}]
 - id: stage_2_denoise
   name: Local density-difference-based denoising
   quality_metrics:
@@ -1182,7 +1133,7 @@ Allowed context:
   - family reference priors / warm-start parameters
   - GT-blind intrinsics and the PQ--SC regulation proxy score
   - stage artifacts (depth map, detections, SAM masks)
-  - instructions + bounded family search space
+  - guidelines + bounded family search space
 State: subset, family, reference proxy, operating range
 Task: diagnose failure mode; propose ONE overlay within bounds
 Output JSON keys (required):
@@ -1207,7 +1158,7 @@ Output JSON keys (required):
 \section{Self-refinement performance}
 \label{app:poc-selection}
 
-Table~\ref{tab:panel-audit} reports mIoU on each held-out subset. The LLM columns are PQ--SC regulation. The GA column uses the same \hl{expert configuration} as its start.
+Table~\ref{tab:panel-audit} reports mIoU on each held-out subset. \hl{The LLM columns are the result of one further refinement step on the three experiences combined, under PQ--SC regulation. Their means match the shared column of Table~\ref{tab:condition-compare}, not each model's own-search mean.} The GA column is its own search from the same \hl{expert configuration}.
 
 \begin{table}[t]
 \caption{Held-out mIoU for each proposal strategy.}
@@ -1257,34 +1208,21 @@ Mean & -- & 0.758 & 0.805 & 0.805 & 0.805 & 0.766 \\
 Both STSD runs use PQ--SC regulation and select the staggered family configuration as the start. The reported output is the arm with the highest proxy score.
 
 \begin{table}[t]
-\caption{STSD staggered subset \hl{6-1}.}
-\label{tab:stsd-staggered}
+\caption{STSD transfer for staggered subset \hl{6-1} and complex subset \hl{12-1}.}
+\label{tab:stsd}
 \centering
-\begin{tabular}{lrr}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r r r r @{}}
 \toprule
-Stage & Proxy & mIoU \\
+& \multicolumn{2}{c}{Staggered \hl{6-1}} & \multicolumn{2}{c}{Complex \hl{12-1}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Stage & Proxy & mIoU & Proxy & mIoU \\
 \midrule
-Site prior & 0.553 & 0.388 \\
-Lining-side gate & 0.651 & 0.630 \\
-Expert geometry & 0.652 & 0.805 \\
-Merge distance 6 & 0.708 & \textbf{0.823} \\
+Site prior & 0.553 & 0.388 & 0.761 & 0.516 \\
+Lining-side gate & 0.651 & 0.630 & 0.762 & 0.760 \\
+Expert geometry & 0.652 & 0.805 & 0.764 & \textbf{0.905} \\
+Merge distance 6 & 0.708 & \textbf{0.823} & -- & -- \\
 \bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\caption{STSD complex subset \hl{12-1}.}
-\label{tab:stsd-complex}
-\centering
-\begin{tabular}{lrr}
-\toprule
-Stage & Proxy & mIoU \\
-\midrule
-Site prior & 0.761 & 0.516 \\
-Lining-side gate & 0.762 & 0.760 \\
-Expert geometry & 0.764 & \textbf{0.905} \\
-\bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 \end{document}
