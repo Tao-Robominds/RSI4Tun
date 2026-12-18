@@ -611,11 +611,6 @@ Held-out subsets & 1-2 to 1-5; 2-1 to 2-5 & 3-2 to 3-10 & 4-1 to 4-5; 5-2 to 5-5
 \end{tabular}
 \end{table}
 
-\subsubsection{\hl{Expert--degraded separation}}
-\label{sec:stress-test}
-
-Before self-refinement, we assess whether the frozen \hl{PQ/SC regulation} proxy can distinguish segmentation outputs of different quality. For each of the 27 held-out subsets, we run the expert configuration and a deliberately degraded configuration (Appendix~\ref{app:degradation}). The degraded configuration uses parameter changes from the lowest-GT-mIoU calibration sample of that family, with unfolding keys left unchanged so both arms share the same scan frame. Both configurations process the same input point cloud. This produces 27 expert--degradation pairs (54 runs). The main test is whether the proxy assigns a higher score to the expert output than to its degraded counterpart. Both proxy scores and GT mIoU are computed offline for comparison. These constructed degradations provide a controlled quality check; they do not represent the full range of deployment failures.
-
 \subsubsection{Self-refinement against the \hl{expert configuration}}
 \label{sec:poc-protocol}
 
@@ -670,7 +665,7 @@ Because the 27 evaluation subsets are drawn from five parent tunnels, they are n
 \section{Results}
 \label{sec:results}
 
-\hl{The experiments follow the four steps in Section~\ref{sec:methods}.} LOFO tests whether one proxy, fit without the held-out family, remains the best accuracy estimate; \hl{The expert--degraded comparison} tests whether the frozen score separates a competent segmentation from a failed one; Self-refinement tests whether the score, used as a self-refinement rule, improves on the \hl{expert configuration}; The two STSD subsets test transfer without a case-specific expert configuration. \hl{The frozen proxy places the expert configuration above the degraded output on every held-out subset (Fig.~\ref{fig:qc-gates}(b)). Per-subset mIoU values are listed in Appendix~\ref{app:poc-selection}. The STSD tuned parameters and mIoU are listed in Appendix~\ref{app:stsd-control}. The observed scores support an empirical rule for deployment: flag below $0.6$, refine on $[0.6,\,0.9]$, and accept above $0.9$ (Fig.~\ref{fig:qc-gates}(b)).}
+\hl{The experiments follow Section~\ref{sec:methods}.} LOFO tests whether one proxy, fit without the held-out family, remains the best accuracy estimate. Self-refinement tests whether the score, used as a self-refinement rule, improves on the \hl{expert configuration}. The two STSD subsets test transfer without a case-specific expert configuration. Per-subset mIoU values are listed in Appendix~\ref{app:poc-selection}. The STSD tuned parameters and mIoU are listed in Appendix~\ref{app:stsd-control}. \hl{The observed scores support an empirical rule for deployment: flag below $0.6$, refine on $[0.6,\,0.9]$, and accept above $0.9$ (Fig.~\ref{fig:qc-gates}(b)).}
 
 \subsection{Proxy selection}
 \label{sec:proxy-ablation-results}
@@ -775,7 +770,7 @@ Under the same bounds and self-refinement rule, self-refinement raises mean mIoU
 On the 7 subsets with \hl{expert configuration} mIoU below $0.7$, the Opus-5.5 mean change is $+0.097$. On the other 20 subsets it is $+0.029$. The larger rises are three staggered subsets. These subsets are defined with offline GT labels, so the split is an explanatory observation.
 
 \paragraph{\hl{An empirical refine region for deployment.}}
-\hl{The frozen proxy places a competent segmentation above a failed one. The observed scores support a deployment rule: flag below $0.6$, refine on $[0.6,\,0.9]$, and accept above $0.9$.} These thresholds still require validation on naturally occurring failures.
+\hl{The observed scores support a deployment rule: flag below $0.6$, refine on $[0.6,\,0.9]$, and accept above $0.9$.} These thresholds still require validation on naturally occurring failures.
 
 \paragraph{External transfer provides initial evidence.}
 Both STSD subsets reuse a Seg2Tunnel \hl{expert configuration} and the frozen proxy. Staggered \hl{6-1} reaches mIoU $0.823$ and complex \hl{12-1} reaches $0.905$, without an STSD-specific \hl{expert configuration}. This result motivates further transfer tests across a wider variety of tunnel families and scan conditions.
@@ -1002,66 +997,6 @@ Complex (5-1) & \texttt{unfolding.ransac\_threshold} & $[0.8,1.2]$ \\
 \bottomrule
 \end{tabular*}}
 \end{table}
-
-\section{Predefined parameter perturbations}
-\label{app:degradation}
-
-\hl{Each held-out subset receives one degraded parameter update from its family's development calibration. The source is the valid calibration sample with the lowest GT mIoU. Unfolding keys are left unchanged so the expert and degraded arms share the same scan frame.}
-
-\vspace*{\baselineskip}
-\begingroup
-\small
-\noindent\textbf{Staggered} (source \texttt{sobol\_004}, source GT mIoU $0.043$).
-
-\begin{itemize}
-  \setlength{\itemsep}{0pt}
-  \setlength{\parskip}{0pt}
-  \item \texttt{mask\_r\_low}$=2.618$
-  \item \texttt{mask\_r\_high}$=2.727$
-  \item \texttt{grad\_threshold}$=0.620$
-  \item \texttt{angle}$=6.976^{\circ}$
-  \item \texttt{dark\_lining\_below}$=-1269$
-  \item \texttt{proud\_radius\_m}$=0.0579$
-  \item \texttt{proud\_residual\_mm}$=6.319$
-  \item \texttt{K\_height}$=983.9$
-\end{itemize}
-
-\medskip
-\noindent\textbf{Continuous} (source \texttt{sobol\_012}, source GT mIoU $0.043$).
-
-\begin{itemize}
-  \setlength{\itemsep}{0pt}
-  \setlength{\parskip}{0pt}
-  \item \texttt{mask\_r\_low}$=2.790$
-  \item \texttt{mask\_r\_high}$=2.911$
-  \item \texttt{mask\_theta\_low}$=2.499$
-  \item \texttt{mask\_theta\_high}$=18.02$
-  \item \texttt{grad\_threshold}$=0.284$
-  \item \texttt{angle}$=7.516^{\circ}$
-  \item \texttt{proud\_radius\_m}$=0.100$
-  \item \texttt{proud\_residual\_mm}$=6.000$
-  \item \texttt{template\_scale}$=1.069$
-  \item \texttt{K\_height}$=820.0$
-  \item \texttt{crop\_taper\_mm}$=558.7$
-\end{itemize}
-
-\medskip
-\noindent\textbf{Complex} (source \texttt{explore\_004}, source GT mIoU $0.036$).
-
-\begin{itemize}
-  \setlength{\itemsep}{0pt}
-  \setlength{\parskip}{0pt}
-  \item \texttt{mask\_r\_low}$=3.577$
-  \item \texttt{mask\_r\_high}$=3.728$
-  \item \texttt{grad\_threshold}$=0.588$
-  \item \texttt{angle}$=7.919^{\circ}$
-  \item \texttt{proud\_radius\_m}$=0.113$
-  \item \texttt{proud\_residual\_mm}$=9.016$
-  \item \texttt{K\_height}$=1172$
-  \item \texttt{crop\_taper\_mm}$=833.5$
-\end{itemize}
-
-\endgroup
 
 \section{Guidelines}
 \label{app:ontology}
